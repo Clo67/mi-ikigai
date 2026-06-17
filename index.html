@@ -1,0 +1,2007 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0A0A0F">
+<meta name="description" content="Descubre tu Ikigai — Encuentra tu propósito de vida con una experiencia interactiva única">
+<title>生き甲斐 · Descubre tu Ikigai</title>
+<link rel="manifest" href="#" />
+<style>
+  /* ============================================================
+     DESIGN TOKENS
+  ============================================================ */
+  :root {
+    --bg:         #0A0A0F;
+    --bg2:        #13131C;
+    --gold:       #C9A84C;
+    --gold-light: #E8C96A;
+    --coral:      #E8644A;
+    --indigo:     #6B7FD4;
+    --white:      #F5F0E8;
+    --muted:      #6B6B7A;
+    --glass:      rgba(255,255,255,0.04);
+    --glass-b:    rgba(255,255,255,0.08);
+    --radius:     16px;
+    --radius-lg:  24px;
+    --font-d:     Georgia, 'Times New Roman', serif;
+    --font-b:     -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --ease:       cubic-bezier(0.4, 0, 0.2, 1);
+    --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  /* ============================================================
+     BASE
+  ============================================================ */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--white);
+    font-family: var(--font-b);
+    min-height: 100vh;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ============================================================
+     NOISE TEXTURE OVERLAY
+  ============================================================ */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 1000;
+    opacity: 0.4;
+  }
+
+  /* ============================================================
+     SCREEN SYSTEM
+  ============================================================ */
+  .screen {
+    display: none;
+    min-height: 100vh;
+    animation: fadeIn 0.6s var(--ease);
+  }
+  .screen.active { display: flex; flex-direction: column; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ============================================================
+     PROGRESS BAR
+  ============================================================ */
+  .progress-bar {
+    position: fixed;
+    top: 0; left: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--gold), var(--coral));
+    z-index: 999;
+    transition: width 0.6s var(--ease);
+    box-shadow: 0 0 12px var(--gold);
+  }
+
+  /* ============================================================
+     NAV / HEADER
+  ============================================================ */
+  .nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    padding: 20px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    z-index: 100;
+    background: linear-gradient(to bottom, rgba(10,10,15,0.9) 0%, transparent 100%);
+    backdrop-filter: blur(8px);
+  }
+
+  .nav-logo {
+    font-family: var(--font-d);
+    font-size: 1.1rem;
+    color: var(--gold);
+    letter-spacing: 0.1em;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .nav-logo span {
+    font-size: 1.4rem;
+    opacity: 0.7;
+  }
+
+  .nav-step {
+    font-size: 0.75rem;
+    color: var(--muted);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+  }
+
+  /* ============================================================
+     HERO SCREEN
+  ============================================================ */
+  #screen-hero {
+    position: relative;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 80px 24px;
+    overflow: hidden;
+  }
+
+  .hero-bg {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .hero-orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(80px);
+    animation: drift 8s ease-in-out infinite;
+  }
+
+  .hero-orb-1 {
+    width: 500px; height: 500px;
+    background: radial-gradient(circle, rgba(201,168,76,0.15) 0%, transparent 70%);
+    top: -100px; left: -100px;
+    animation-delay: 0s;
+  }
+
+  .hero-orb-2 {
+    width: 400px; height: 400px;
+    background: radial-gradient(circle, rgba(232,100,74,0.12) 0%, transparent 70%);
+    bottom: -80px; right: -80px;
+    animation-delay: -3s;
+  }
+
+  .hero-orb-3 {
+    width: 300px; height: 300px;
+    background: radial-gradient(circle, rgba(107,127,212,0.1) 0%, transparent 70%);
+    top: 40%; left: 50%;
+    transform: translate(-50%,-50%);
+    animation-delay: -5s;
+  }
+
+  @keyframes drift {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    33%       { transform: translate(30px, -20px) scale(1.05); }
+    66%       { transform: translate(-20px, 30px) scale(0.95); }
+  }
+
+  .hero-kanji {
+    font-size: clamp(5rem, 18vw, 14rem);
+    line-height: 1;
+    color: transparent;
+    -webkit-text-stroke: 1px rgba(201,168,76,0.2);
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    user-select: none;
+    letter-spacing: 0.05em;
+    animation: kanjiPulse 6s ease-in-out infinite;
+  }
+
+  @keyframes kanjiPulse {
+    0%, 100% { -webkit-text-stroke-color: rgba(201,168,76,0.2); }
+    50%       { -webkit-text-stroke-color: rgba(201,168,76,0.4); }
+  }
+
+  .hero-content {
+    position: relative;
+    z-index: 2;
+    max-width: 700px;
+  }
+
+  .hero-eyebrow {
+    font-size: 0.7rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 24px;
+    opacity: 0.8;
+  }
+
+  .hero-title {
+    font-family: var(--font-d);
+    font-size: clamp(2.5rem, 6vw, 5rem);
+    font-weight: 400;
+    line-height: 1.1;
+    margin-bottom: 24px;
+    background: linear-gradient(135deg, var(--white) 0%, var(--gold-light) 60%, var(--coral) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .hero-sub {
+    font-size: 1.05rem;
+    color: rgba(245,240,232,0.6);
+    line-height: 1.7;
+    margin-bottom: 48px;
+    max-width: 500px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 16px 36px;
+    background: linear-gradient(135deg, var(--gold) 0%, var(--coral) 100%);
+    color: #0A0A0F;
+    font-weight: 700;
+    font-size: 0.9rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    border: none;
+    border-radius: 50px;
+    cursor: pointer;
+    transition: all 0.3s var(--ease-spring);
+    box-shadow: 0 0 40px rgba(201,168,76,0.3);
+    text-decoration: none;
+  }
+
+  .btn-primary:hover {
+    transform: translateY(-3px) scale(1.03);
+    box-shadow: 0 8px 50px rgba(201,168,76,0.5);
+  }
+
+  .btn-primary:active { transform: scale(0.98); }
+
+  .btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 14px 28px;
+    background: var(--glass-b);
+    border: 1px solid rgba(201,168,76,0.3);
+    color: var(--gold);
+    font-size: 0.85rem;
+    border-radius: 50px;
+    cursor: pointer;
+    transition: all 0.3s var(--ease);
+    margin-top: 16px;
+  }
+
+  .btn-secondary:hover {
+    background: rgba(201,168,76,0.1);
+    border-color: var(--gold);
+  }
+
+  .hero-scroll-hint {
+    position: absolute;
+    bottom: 32px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    color: var(--muted);
+    font-size: 0.7rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    animation: bounce 2s ease-in-out infinite;
+  }
+
+  @keyframes bounce {
+    0%, 100% { transform: translateX(-50%) translateY(0); }
+    50%       { transform: translateX(-50%) translateY(6px); }
+  }
+
+  /* ============================================================
+     INTRO / ABOUT IKIGAI
+  ============================================================ */
+  #screen-intro {
+    padding: 120px 24px 80px;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .intro-container {
+    max-width: 1000px;
+    width: 100%;
+    margin: 0 auto;
+  }
+
+  .section-label {
+    font-size: 0.68rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 16px;
+    opacity: 0.8;
+  }
+
+  .section-title {
+    font-family: var(--font-d);
+    font-size: clamp(2rem, 4vw, 3.5rem);
+    font-weight: 400;
+    margin-bottom: 24px;
+    line-height: 1.2;
+  }
+
+  .section-body {
+    font-size: 1rem;
+    color: rgba(245,240,232,0.65);
+    line-height: 1.8;
+    max-width: 600px;
+    margin-bottom: 60px;
+  }
+
+  /* Ikigai diagram */
+  .ikigai-diagram {
+    position: relative;
+    width: min(420px, 90vw);
+    height: min(420px, 90vw);
+    margin: 0 auto 60px;
+  }
+
+  .ikigai-circle {
+    position: absolute;
+    width: 58%;
+    height: 58%;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-align: center;
+    line-height: 1.3;
+    padding: 12px;
+    transition: all 0.4s var(--ease);
+    cursor: pointer;
+    letter-spacing: 0.02em;
+  }
+
+  .ikigai-circle:hover { transform: scale(1.06); z-index: 10; }
+
+  .c-amas {
+    background: rgba(201,168,76,0.18);
+    border: 1.5px solid rgba(201,168,76,0.4);
+    top: 0; left: 50%; transform: translateX(-50%);
+    color: var(--gold-light);
+  }
+  .c-amas:hover { background: rgba(201,168,76,0.3); }
+
+  .c-mundo {
+    background: rgba(107,127,212,0.18);
+    border: 1.5px solid rgba(107,127,212,0.4);
+    bottom: 0; left: 50%; transform: translateX(-50%);
+    color: #9AA8E8;
+  }
+  .c-mundo:hover { background: rgba(107,127,212,0.3); }
+
+  .c-bueno {
+    background: rgba(232,100,74,0.18);
+    border: 1.5px solid rgba(232,100,74,0.4);
+    top: 50%; left: 0; transform: translateY(-50%);
+    color: #F08060;
+  }
+  .c-bueno:hover { background: rgba(232,100,74,0.3); }
+
+  .c-pagan {
+    background: rgba(120,200,120,0.18);
+    border: 1.5px solid rgba(120,200,120,0.4);
+    top: 50%; right: 0; transform: translateY(-50%);
+    color: #90D890;
+  }
+  .c-pagan:hover { background: rgba(120,200,120,0.3); }
+
+  .ikigai-center {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    width: 28%;
+    height: 28%;
+    background: linear-gradient(135deg, rgba(201,168,76,0.25), rgba(232,100,74,0.25));
+    border: 1.5px solid rgba(201,168,76,0.6);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-d);
+    font-size: 0.7rem;
+    text-align: center;
+    color: var(--gold);
+    z-index: 5;
+    animation: centerPulse 3s ease-in-out infinite;
+    box-shadow: 0 0 30px rgba(201,168,76,0.2);
+    padding: 8px;
+    line-height: 1.3;
+  }
+
+  @keyframes centerPulse {
+    0%, 100% { box-shadow: 0 0 20px rgba(201,168,76,0.2); }
+    50%       { box-shadow: 0 0 40px rgba(201,168,76,0.4); }
+  }
+
+  .four-concepts {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+    margin-top: 40px;
+  }
+
+  .concept-card {
+    background: var(--glass);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: var(--radius);
+    padding: 24px;
+    transition: all 0.3s var(--ease);
+    cursor: pointer;
+  }
+
+  .concept-card:hover {
+    background: var(--glass-b);
+    border-color: rgba(201,168,76,0.3);
+    transform: translateY(-4px);
+  }
+
+  .concept-icon { font-size: 1.8rem; margin-bottom: 12px; }
+  .concept-name { font-family: var(--font-d); font-size: 1.05rem; margin-bottom: 6px; }
+  .concept-desc { font-size: 0.8rem; color: rgba(245,240,232,0.5); line-height: 1.6; }
+
+  /* ============================================================
+     STEP SCREENS (Cuestionario)
+  ============================================================ */
+  .step-screen {
+    padding: 120px 24px 80px;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+  }
+
+  .step-container {
+    max-width: 680px;
+    width: 100%;
+    margin: 0 auto;
+  }
+
+  .step-header {
+    margin-bottom: 48px;
+  }
+
+  .step-number {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+
+  .step-dot {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.8rem;
+    font-weight: 700;
+  }
+
+  .dot-gold  { background: rgba(201,168,76,0.2); border: 1.5px solid var(--gold); color: var(--gold); }
+  .dot-coral { background: rgba(232,100,74,0.2); border: 1.5px solid var(--coral); color: var(--coral); }
+  .dot-indigo{ background: rgba(107,127,212,0.2); border: 1.5px solid var(--indigo); color: var(--indigo); }
+  .dot-green { background: rgba(120,200,120,0.2); border: 1.5px solid #78C878; color: #78C878; }
+
+  .step-label {
+    font-size: 0.7rem;
+    color: var(--muted);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+  }
+
+  .step-q-title {
+    font-family: var(--font-d);
+    font-size: clamp(1.6rem, 3.5vw, 2.5rem);
+    font-weight: 400;
+    line-height: 1.25;
+    margin-bottom: 12px;
+  }
+
+  .step-q-sub {
+    font-size: 0.9rem;
+    color: rgba(245,240,232,0.5);
+    line-height: 1.7;
+  }
+
+  /* Tag input */
+  .tag-input-area {
+    background: var(--glass);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: var(--radius);
+    padding: 20px;
+    margin-top: 32px;
+    transition: border-color 0.3s;
+  }
+
+  .tag-input-area:focus-within {
+    border-color: rgba(201,168,76,0.5);
+    box-shadow: 0 0 0 3px rgba(201,168,76,0.08);
+  }
+
+  .tags-display {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 12px;
+    min-height: 32px;
+  }
+
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px;
+    border-radius: 50px;
+    font-size: 0.8rem;
+    font-weight: 500;
+    animation: tagPop 0.3s var(--ease-spring);
+    cursor: pointer;
+  }
+
+  @keyframes tagPop {
+    from { opacity: 0; transform: scale(0.7); }
+    to   { opacity: 1; transform: scale(1); }
+  }
+
+  .tag-gold  { background: rgba(201,168,76,0.15); border: 1px solid rgba(201,168,76,0.4); color: var(--gold-light); }
+  .tag-coral { background: rgba(232,100,74,0.15); border: 1px solid rgba(232,100,74,0.4); color: #F08060; }
+  .tag-indigo{ background: rgba(107,127,212,0.15); border: 1px solid rgba(107,127,212,0.4); color: #9AA8E8; }
+  .tag-green { background: rgba(120,200,120,0.15); border: 1px solid rgba(120,200,120,0.4); color: #90D890; }
+
+  .tag-remove { cursor: pointer; opacity: 0.6; font-size: 1rem; line-height: 1; }
+  .tag-remove:hover { opacity: 1; }
+
+  .tag-input {
+    width: 100%;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: var(--white);
+    font-size: 0.95rem;
+    font-family: var(--font-b);
+    caret-color: var(--gold);
+  }
+
+  .tag-input::placeholder { color: var(--muted); }
+
+  .tag-hint {
+    font-size: 0.72rem;
+    color: var(--muted);
+    margin-top: 10px;
+  }
+
+  /* Suggestions */
+  .suggestions {
+    margin-top: 20px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .suggestion-chip {
+    padding: 6px 14px;
+    border-radius: 50px;
+    font-size: 0.78rem;
+    background: var(--glass);
+    border: 1px solid rgba(255,255,255,0.08);
+    color: rgba(245,240,232,0.6);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .suggestion-chip:hover {
+    background: rgba(201,168,76,0.1);
+    border-color: rgba(201,168,76,0.3);
+    color: var(--gold-light);
+    transform: translateY(-2px);
+  }
+
+  /* Slider input */
+  .sliders-area { margin-top: 32px; }
+
+  .slider-item {
+    margin-bottom: 28px;
+  }
+
+  .slider-label {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+
+  .slider-name { font-size: 0.9rem; }
+
+  .slider-value {
+    font-family: var(--font-d);
+    font-size: 1.1rem;
+    color: var(--gold);
+    min-width: 24px;
+    text-align: right;
+  }
+
+  input[type=range] {
+    width: 100%;
+    height: 4px;
+    background: rgba(255,255,255,0.1);
+    border-radius: 2px;
+    outline: none;
+    -webkit-appearance: none;
+    cursor: pointer;
+  }
+
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 20px; height: 20px;
+    background: linear-gradient(135deg, var(--gold), var(--coral));
+    border-radius: 50%;
+    box-shadow: 0 0 12px rgba(201,168,76,0.5);
+    transition: transform 0.2s;
+  }
+
+  input[type=range]::-webkit-slider-thumb:hover { transform: scale(1.3); }
+
+  /* Navigation buttons */
+  .step-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 40px;
+    gap: 16px;
+  }
+
+  .btn-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 14px 24px;
+    background: transparent;
+    border: 1px solid rgba(255,255,255,0.1);
+    color: var(--muted);
+    font-size: 0.85rem;
+    border-radius: 50px;
+    cursor: pointer;
+    transition: all 0.3s;
+  }
+
+  .btn-back:hover { border-color: rgba(255,255,255,0.3); color: var(--white); }
+
+  .step-dots {
+    display: flex;
+    gap: 6px;
+  }
+
+  .sdot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.15);
+    transition: all 0.3s;
+  }
+  .sdot.active { background: var(--gold); width: 18px; border-radius: 3px; }
+
+  /* ============================================================
+     REFLECTION SCREEN
+  ============================================================ */
+  #screen-reflection {
+    padding: 120px 24px 80px;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .reflection-container {
+    max-width: 680px;
+    width: 100%;
+    margin: 0 auto;
+  }
+
+  .textarea-styled {
+    width: 100%;
+    background: var(--glass);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: var(--radius);
+    padding: 20px;
+    color: var(--white);
+    font-size: 0.95rem;
+    font-family: var(--font-b);
+    line-height: 1.7;
+    resize: vertical;
+    min-height: 120px;
+    outline: none;
+    transition: border-color 0.3s;
+    margin-top: 16px;
+  }
+
+  .textarea-styled:focus {
+    border-color: rgba(201,168,76,0.5);
+    box-shadow: 0 0 0 3px rgba(201,168,76,0.08);
+  }
+
+  .textarea-styled::placeholder { color: var(--muted); }
+
+  .question-block { margin-bottom: 32px; }
+
+  .q-label {
+    font-size: 0.85rem;
+    color: var(--gold);
+    margin-bottom: 4px;
+    font-weight: 600;
+  }
+
+  .q-text {
+    font-family: var(--font-d);
+    font-size: 1.15rem;
+    line-height: 1.4;
+    margin-bottom: 4px;
+  }
+
+  .q-sub {
+    font-size: 0.8rem;
+    color: var(--muted);
+  }
+
+  /* ============================================================
+     RESULT SCREEN
+  ============================================================ */
+  #screen-result {
+    padding: 120px 24px 80px;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .result-bg-orb {
+    position: absolute;
+    width: 600px; height: 600px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(201,168,76,0.08) 0%, transparent 70%);
+    top: 50%; left: 50%;
+    transform: translate(-50%,-50%);
+    pointer-events: none;
+    animation: resultOrb 8s ease-in-out infinite;
+  }
+
+  @keyframes resultOrb {
+    0%, 100% { transform: translate(-50%,-50%) scale(1); }
+    50%       { transform: translate(-50%,-50%) scale(1.15); }
+  }
+
+  .result-container {
+    max-width: 780px;
+    width: 100%;
+    margin: 0 auto;
+    position: relative;
+    z-index: 2;
+  }
+
+  .result-hero-text {
+    text-align: center;
+    margin-bottom: 60px;
+  }
+
+  .result-kanji {
+    font-size: 5rem;
+    color: transparent;
+    -webkit-text-stroke: 1.5px var(--gold);
+    display: block;
+    margin-bottom: 16px;
+    opacity: 0.4;
+  }
+
+  .result-title {
+    font-family: var(--font-d);
+    font-size: clamp(1.8rem, 4vw, 3rem);
+    font-weight: 400;
+    background: linear-gradient(135deg, var(--white), var(--gold-light));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 16px;
+  }
+
+  .result-subtitle {
+    font-size: 0.95rem;
+    color: rgba(245,240,232,0.5);
+    line-height: 1.7;
+    max-width: 500px;
+    margin: 0 auto;
+  }
+
+  /* Ikigai live diagram result */
+  .result-diagram-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 48px;
+    margin-bottom: 60px;
+  }
+
+  .result-ikigai {
+    position: relative;
+    width: min(380px, 88vw);
+    height: min(380px, 88vw);
+  }
+
+  .r-circle {
+    position: absolute;
+    width: 58%;
+    height: 58%;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.68rem;
+    text-align: center;
+    padding: 12px;
+    line-height: 1.4;
+    font-weight: 500;
+  }
+
+  .r-c-top    { top: 0; left: 50%; transform: translateX(-50%); background: rgba(201,168,76,0.12); border: 1px solid rgba(201,168,76,0.35); color: var(--gold-light); }
+  .r-c-bottom { bottom: 0; left: 50%; transform: translateX(-50%); background: rgba(107,127,212,0.12); border: 1px solid rgba(107,127,212,0.35); color: #9AA8E8; }
+  .r-c-left   { top: 50%; left: 0; transform: translateY(-50%); background: rgba(232,100,74,0.12); border: 1px solid rgba(232,100,74,0.35); color: #F08060; }
+  .r-c-right  { top: 50%; right: 0; transform: translateY(-50%); background: rgba(120,200,120,0.12); border: 1px solid rgba(120,200,120,0.35); color: #90D890; }
+
+  .r-center {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%,-50%);
+    width: 30%; height: 30%;
+    background: linear-gradient(135deg, rgba(201,168,76,0.3), rgba(232,100,74,0.3));
+    border: 2px solid var(--gold);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    font-family: var(--font-d);
+    font-size: 0.65rem;
+    color: var(--gold);
+    z-index: 5;
+    padding: 8px;
+    line-height: 1.3;
+    box-shadow: 0 0 40px rgba(201,168,76,0.3);
+    animation: centerPulse 3s ease-in-out infinite;
+  }
+
+  /* Result pillars */
+  .result-pillars {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+    width: 100%;
+    margin-bottom: 32px;
+  }
+
+  .pillar-card {
+    background: var(--glass);
+    border: 1px solid rgba(255,255,255,0.07);
+    border-radius: var(--radius);
+    padding: 24px;
+    transition: all 0.3s var(--ease);
+  }
+
+  .pillar-card:hover {
+    background: var(--glass-b);
+    transform: translateY(-4px);
+  }
+
+  .pillar-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .pillar-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .pillar-label {
+    font-size: 0.68rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    opacity: 0.6;
+  }
+
+  .pillar-items {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .pillar-tag {
+    padding: 4px 12px;
+    border-radius: 50px;
+    font-size: 0.75rem;
+  }
+
+  /* Ikigai statement */
+  .ikigai-statement {
+    background: linear-gradient(135deg, rgba(201,168,76,0.08), rgba(232,100,74,0.06));
+    border: 1px solid rgba(201,168,76,0.25);
+    border-radius: var(--radius-lg);
+    padding: 40px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+    margin-bottom: 32px;
+  }
+
+  .ikigai-statement::before {
+    content: '生き甲斐';
+    position: absolute;
+    font-size: 8rem;
+    top: -20px; right: -10px;
+    color: transparent;
+    -webkit-text-stroke: 1px rgba(201,168,76,0.07);
+    pointer-events: none;
+    line-height: 1;
+  }
+
+  .statement-label {
+    font-size: 0.68rem;
+    color: var(--gold);
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    margin-bottom: 20px;
+    opacity: 0.8;
+  }
+
+  .statement-text {
+    font-family: var(--font-d);
+    font-size: clamp(1.2rem, 2.5vw, 1.7rem);
+    line-height: 1.5;
+    color: var(--white);
+    font-style: italic;
+    margin-bottom: 24px;
+  }
+
+  .statement-text em {
+    color: var(--gold-light);
+    font-style: normal;
+  }
+
+  /* Insights */
+  .insights-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 16px;
+    margin-bottom: 48px;
+  }
+
+  .insight-card {
+    background: var(--glass);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: var(--radius);
+    padding: 24px;
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+  }
+
+  .insight-icon {
+    font-size: 1.5rem;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  .insight-content {}
+  .insight-title {
+    font-weight: 600;
+    font-size: 0.9rem;
+    margin-bottom: 6px;
+  }
+  .insight-text {
+    font-size: 0.82rem;
+    color: rgba(245,240,232,0.55);
+    line-height: 1.6;
+  }
+
+  /* Share / restart */
+  .result-actions {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-top: 48px;
+  }
+
+  .btn-ghost {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 14px 28px;
+    background: transparent;
+    border: 1px solid rgba(255,255,255,0.12);
+    color: rgba(245,240,232,0.7);
+    font-size: 0.85rem;
+    border-radius: 50px;
+    cursor: pointer;
+    transition: all 0.3s;
+  }
+
+  .btn-ghost:hover {
+    border-color: rgba(255,255,255,0.3);
+    color: var(--white);
+  }
+
+  /* ============================================================
+     LOADING SCREEN
+  ============================================================ */
+  #screen-loading {
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 24px;
+  }
+
+  .loading-ring {
+    width: 80px; height: 80px;
+    border-radius: 50%;
+    border: 2px solid rgba(201,168,76,0.1);
+    border-top-color: var(--gold);
+    animation: spin 1s linear infinite;
+    margin: 0 auto 8px;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .loading-text {
+    font-family: var(--font-d);
+    font-size: 1.4rem;
+    color: var(--gold);
+    animation: pulse 1.5s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 0.5; }
+    50%       { opacity: 1; }
+  }
+
+  .loading-sub {
+    font-size: 0.82rem;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+  }
+
+  /* ============================================================
+     SCROLL INDICATOR for intro
+  ============================================================ */
+  .intro-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 48px;
+    align-items: center;
+  }
+
+  @media (max-width: 768px) {
+    .intro-grid { grid-template-columns: 1fr; }
+    .four-concepts { grid-template-columns: 1fr; }
+    .result-pillars { grid-template-columns: 1fr; }
+    .step-nav { flex-wrap: wrap; }
+  }
+
+  /* ============================================================
+     TOAST
+  ============================================================ */
+  .toast {
+    position: fixed;
+    bottom: 32px;
+    left: 50%;
+    transform: translateX(-50%) translateY(100px);
+    background: rgba(30,30,40,0.95);
+    border: 1px solid rgba(201,168,76,0.3);
+    color: var(--white);
+    padding: 14px 24px;
+    border-radius: 50px;
+    font-size: 0.85rem;
+    z-index: 9999;
+    transition: transform 0.4s var(--ease-spring);
+    backdrop-filter: blur(12px);
+    white-space: nowrap;
+  }
+
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  /* ============================================================
+     SCORE BARS
+  ============================================================ */
+  .score-bar-wrap {
+    background: rgba(255,255,255,0.05);
+    border-radius: 2px;
+    height: 4px;
+    overflow: hidden;
+    margin-top: 8px;
+  }
+
+  .score-bar-fill {
+    height: 100%;
+    border-radius: 2px;
+    transition: width 1.5s var(--ease);
+  }
+
+  /* ============================================================
+     IKIGAI INTERSECTIONS (labels in diagram)
+  ============================================================ */
+  .intersection-label {
+    position: absolute;
+    font-size: 0.6rem;
+    text-align: center;
+    line-height: 1.3;
+    color: rgba(245,240,232,0.45);
+    pointer-events: none;
+    max-width: 60px;
+  }
+
+  .int-passion { top: 22%; left: 22%; }
+  .int-mision  { top: 22%; right: 14%; }
+  .int-vocacion{ bottom: 18%; left: 22%; }
+  .int-profesion{ bottom: 18%; right: 14%; }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: rgba(201,168,76,0.3); border-radius: 2px; }
+</style>
+</head>
+<body>
+
+<!-- PROGRESS BAR -->
+<div class="progress-bar" id="progressBar" style="width:0%"></div>
+
+<!-- NAV -->
+<nav class="nav">
+  <div class="nav-logo">
+    <span>生</span> Ikigai
+  </div>
+  <div class="nav-step" id="navStep">Experiencia Guiada</div>
+</nav>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- ============================================================
+     SCREEN: HERO
+============================================================ -->
+<div class="screen active" id="screen-hero">
+  <div class="hero-bg">
+    <div class="hero-orb hero-orb-1"></div>
+    <div class="hero-orb hero-orb-2"></div>
+    <div class="hero-orb hero-orb-3"></div>
+  </div>
+  <div class="hero-kanji">生き甲斐</div>
+  <div class="hero-content">
+    <div class="hero-eyebrow">✦ Filosofía Japonesa del Propósito</div>
+    <h1 class="hero-title">Descubre tu<br>Ikigai</h1>
+    <p class="hero-sub">
+      Una experiencia interactiva para encontrar la intersección perfecta entre lo que amas, lo que el mundo necesita, en lo que eres brillante y por lo que te pueden pagar.
+    </p>
+    <button class="btn-primary" onclick="goToScreen('screen-intro')">
+      Comenzar mi viaje ✦
+    </button>
+    <br>
+    <button class="btn-secondary" onclick="goToScreen('screen-intro')">
+      ¿Qué es el Ikigai? →
+    </button>
+  </div>
+  <div class="hero-scroll-hint">
+    <span>↓</span>
+    <span>Desliza</span>
+  </div>
+</div>
+
+<!-- ============================================================
+     SCREEN: INTRO / ABOUT IKIGAI
+============================================================ -->
+<div class="screen" id="screen-intro">
+  <div style="max-width:1000px;width:100%;margin:80px auto 0;padding:40px 24px 80px;">
+
+    <div class="section-label">✦ El concepto</div>
+    <div class="intro-grid">
+      <div>
+        <h2 class="section-title">La razón de<br>levantarse cada mañana</h2>
+        <p class="section-body">
+          El <em style="color:var(--gold)">Ikigai</em> (生き甲斐) es un concepto japonés que significa "razón de ser". Surge de la convergencia de cuatro dimensiones fundamentales de tu vida. Cuando estas cuatro áreas se alinean, nace tu propósito único y auténtico.
+        </p>
+        <button class="btn-primary" onclick="goToScreen('screen-step1')">
+          Iniciar el cuestionario →
+        </button>
+      </div>
+
+      <!-- Diagrama interactivo -->
+      <div>
+        <div class="ikigai-diagram">
+          <div class="ikigai-circle c-amas" title="Lo que amas">
+            Lo que<br><strong>Amas</strong>
+          </div>
+          <div class="ikigai-circle c-mundo" title="Lo que el mundo necesita">
+            Lo que el Mundo<br><strong>Necesita</strong>
+          </div>
+          <div class="ikigai-circle c-bueno" title="En lo que eres bueno">
+            En lo que<br>eres <strong>Bueno</strong>
+          </div>
+          <div class="ikigai-circle c-pagan" title="Por lo que te pueden pagar">
+            Por lo que te<br>pueden <strong>Pagar</strong>
+          </div>
+          <div class="ikigai-center">
+            Tu<br>Ikigai
+          </div>
+
+          <div class="intersection-label int-passion">Pasión</div>
+          <div class="intersection-label int-mision">Misión</div>
+          <div class="intersection-label int-vocacion">Vocación</div>
+          <div class="intersection-label int-profesion">Profesión</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4 conceptos -->
+    <div style="margin-top:60px">
+      <div class="section-label">✦ Los cuatro pilares</div>
+      <div class="four-concepts">
+        <div class="concept-card" onclick="showConceptInfo('pasion')">
+          <div class="concept-icon">🔥</div>
+          <div class="concept-name" style="color:var(--gold-light)">Pasión</div>
+          <div class="concept-desc">Lo que <strong>amas</strong> + lo que <strong>haces bien</strong>. Te da energía pero quizás no ingresos todavía.</div>
+        </div>
+        <div class="concept-card" onclick="showConceptInfo('mision')">
+          <div class="concept-icon">🌍</div>
+          <div class="concept-name" style="color:#9AA8E8">Misión</div>
+          <div class="concept-desc">Lo que <strong>amas</strong> + lo que el <strong>mundo necesita</strong>. Te da significado y conexión con otros.</div>
+        </div>
+        <div class="concept-card" onclick="showConceptInfo('vocacion')">
+          <div class="concept-icon">🛠️</div>
+          <div class="concept-name" style="color:#F08060">Vocación</div>
+          <div class="concept-desc">Lo que el mundo <strong>necesita</strong> + en lo que eres <strong>bueno</strong>. Satisface pero puede vaciarte si no lo amas.</div>
+        </div>
+        <div class="concept-card" onclick="showConceptInfo('profesion')">
+          <div class="concept-icon">💎</div>
+          <div class="concept-name" style="color:#90D890">Profesión</div>
+          <div class="concept-desc">Lo que eres <strong>bueno</strong> + por lo que te <strong>pagan</strong>. Da seguridad pero puede sentirse vacío.</div>
+        </div>
+      </div>
+    </div>
+
+    <div style="text-align:center;margin-top:60px">
+      <button class="btn-primary" onclick="goToScreen('screen-step1')">
+        Descubrir mi Ikigai ✦
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     SCREEN: PASO 1 — Lo que Amas
+============================================================ -->
+<div class="screen step-screen" id="screen-step1">
+  <div class="step-container">
+    <div class="step-header">
+      <div class="step-number">
+        <div class="step-dot dot-gold">1</div>
+        <span class="step-label">Pilar 1 de 4 · Lo que Amas</span>
+      </div>
+      <h2 class="step-q-title">¿Qué actividades te hacen perder la noción del tiempo?</h2>
+      <p class="step-q-sub">Piensa en momentos donde estás tan absorto que olvidas todo lo demás. Escribe tantas cosas como quieras y presiona Enter para agregar cada una.</p>
+    </div>
+
+    <div class="tag-input-area">
+      <div class="tags-display" id="tags-amas"></div>
+      <input type="text" class="tag-input" id="input-amas" placeholder="Ej: tocar guitarra, diseñar, enseñar..." onkeydown="handleTagInput(event, 'amas', 'gold')">
+      <div class="tag-hint">↵ Presiona Enter para agregar · Clic en la etiqueta para eliminar</div>
+    </div>
+
+    <div class="suggestions">
+      <div class="section-label" style="width:100%;margin-bottom:4px">Sugerencias:</div>
+      <span class="suggestion-chip" onclick="addSuggestion('amas','gold','Crear cosas')">Crear cosas</span>
+      <span class="suggestion-chip" onclick="addSuggestion('amas','gold','Conectar con personas')">Conectar con personas</span>
+      <span class="suggestion-chip" onclick="addSuggestion('amas','gold','Resolver problemas')">Resolver problemas</span>
+      <span class="suggestion-chip" onclick="addSuggestion('amas','gold','Aprender cosas nuevas')">Aprender cosas nuevas</span>
+      <span class="suggestion-chip" onclick="addSuggestion('amas','gold','Estar en naturaleza')">Estar en naturaleza</span>
+      <span class="suggestion-chip" onclick="addSuggestion('amas','gold','Organizar y planificar')">Organizar y planificar</span>
+      <span class="suggestion-chip" onclick="addSuggestion('amas','gold','Enseñar o guiar')">Enseñar o guiar</span>
+      <span class="suggestion-chip" onclick="addSuggestion('amas','gold','Escribir o narrar')">Escribir o narrar</span>
+    </div>
+
+    <div class="step-nav">
+      <button class="btn-back" onclick="goToScreen('screen-intro')">← Atrás</button>
+      <div class="step-dots">
+        <div class="sdot active"></div>
+        <div class="sdot"></div>
+        <div class="sdot"></div>
+        <div class="sdot"></div>
+      </div>
+      <button class="btn-primary" onclick="validateAndNext('amas','screen-step2',2)">Siguiente →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     SCREEN: PASO 2 — En lo que eres Bueno
+============================================================ -->
+<div class="screen step-screen" id="screen-step2">
+  <div class="step-container">
+    <div class="step-header">
+      <div class="step-number">
+        <div class="step-dot dot-coral">2</div>
+        <span class="step-label">Pilar 2 de 4 · En lo que eres Bueno</span>
+      </div>
+      <h2 class="step-q-title">¿En qué habilidades y talentos destacas naturalmente?</h2>
+      <p class="step-q-sub">Incluye tanto habilidades técnicas como interpersonales. ¿Qué elogios recibes con frecuencia? ¿Qué te resulta fácil aunque a otros les cueste?</p>
+    </div>
+
+    <div class="tag-input-area">
+      <div class="tags-display" id="tags-bueno"></div>
+      <input type="text" class="tag-input" id="input-bueno" placeholder="Ej: comunicar ideas, analizar datos, liderar equipos..." onkeydown="handleTagInput(event, 'bueno', 'coral')">
+      <div class="tag-hint">↵ Presiona Enter para agregar · Clic en la etiqueta para eliminar</div>
+    </div>
+
+    <div class="suggestions">
+      <div class="section-label" style="width:100%;margin-bottom:4px">Sugerencias:</div>
+      <span class="suggestion-chip" onclick="addSuggestion('bueno','coral','Comunicar ideas')">Comunicar ideas</span>
+      <span class="suggestion-chip" onclick="addSuggestion('bueno','coral','Analizar información')">Analizar información</span>
+      <span class="suggestion-chip" onclick="addSuggestion('bueno','coral','Liderar equipos')">Liderar equipos</span>
+      <span class="suggestion-chip" onclick="addSuggestion('bueno','coral','Pensar creativamente')">Pensar creativamente</span>
+      <span class="suggestion-chip" onclick="addSuggestion('bueno','coral','Escuchar activamente')">Escuchar activamente</span>
+      <span class="suggestion-chip" onclick="addSuggestion('bueno','coral','Programar / Tecnología')">Programar / Tecnología</span>
+      <span class="suggestion-chip" onclick="addSuggestion('bueno','coral','Diseño visual')">Diseño visual</span>
+      <span class="suggestion-chip" onclick="addSuggestion('bueno','coral','Negociar y persuadir')">Negociar y persuadir</span>
+    </div>
+
+    <!-- Slider de confianza -->
+    <div class="sliders-area" style="margin-top:32px">
+      <div class="section-label">Tu nivel de confianza en estas habilidades</div>
+      <div class="slider-item">
+        <div class="slider-label">
+          <span class="slider-name">Confianza general en mis talentos</span>
+          <span class="slider-value" id="val-confianza">7</span>
+        </div>
+        <input type="range" min="1" max="10" value="7" id="slider-confianza"
+               oninput="document.getElementById('val-confianza').textContent=this.value">
+      </div>
+    </div>
+
+    <div class="step-nav">
+      <button class="btn-back" onclick="goToScreen('screen-step1')">← Atrás</button>
+      <div class="step-dots">
+        <div class="sdot"></div>
+        <div class="sdot active"></div>
+        <div class="sdot"></div>
+        <div class="sdot"></div>
+      </div>
+      <button class="btn-primary" onclick="validateAndNext('bueno','screen-step3',3)">Siguiente →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     SCREEN: PASO 3 — Lo que el Mundo Necesita
+============================================================ -->
+<div class="screen step-screen" id="screen-step3">
+  <div class="step-container">
+    <div class="step-header">
+      <div class="step-number">
+        <div class="step-dot dot-indigo">3</div>
+        <span class="step-label">Pilar 3 de 4 · Lo que el Mundo Necesita</span>
+      </div>
+      <h2 class="step-q-title">¿Qué problemas del mundo te duelen o te impulsan a actuar?</h2>
+      <p class="step-q-sub">Piensa en causas, injusticias, necesidades de tu comunidad o del mundo en general que sientes que son urgentes. ¿Dónde ves falta de algo valioso?</p>
+    </div>
+
+    <div class="tag-input-area">
+      <div class="tags-display" id="tags-mundo"></div>
+      <input type="text" class="tag-input" id="input-mundo" placeholder="Ej: educación de calidad, salud mental, medioambiente..." onkeydown="handleTagInput(event, 'mundo', 'indigo')">
+      <div class="tag-hint">↵ Presiona Enter para agregar · Clic en la etiqueta para eliminar</div>
+    </div>
+
+    <div class="suggestions">
+      <div class="section-label" style="width:100%;margin-bottom:4px">Sugerencias:</div>
+      <span class="suggestion-chip" onclick="addSuggestion('mundo','indigo','Educación accesible')">Educación accesible</span>
+      <span class="suggestion-chip" onclick="addSuggestion('mundo','indigo','Salud mental')">Salud mental</span>
+      <span class="suggestion-chip" onclick="addSuggestion('mundo','indigo','Medioambiente')">Medioambiente</span>
+      <span class="suggestion-chip" onclick="addSuggestion('mundo','indigo','Inclusión y diversidad')">Inclusión y diversidad</span>
+      <span class="suggestion-chip" onclick="addSuggestion('mundo','indigo','Emprendimiento social')">Emprendimiento social</span>
+      <span class="suggestion-chip" onclick="addSuggestion('mundo','indigo','Pobreza y desigualdad')">Pobreza y desigualdad</span>
+      <span class="suggestion-chip" onclick="addSuggestion('mundo','indigo','Innovación tecnológica')">Innovación tecnológica</span>
+      <span class="suggestion-chip" onclick="addSuggestion('mundo','indigo','Bienestar comunitario')">Bienestar comunitario</span>
+    </div>
+
+    <div class="step-nav">
+      <button class="btn-back" onclick="goToScreen('screen-step2')">← Atrás</button>
+      <div class="step-dots">
+        <div class="sdot"></div>
+        <div class="sdot"></div>
+        <div class="sdot active"></div>
+        <div class="sdot"></div>
+      </div>
+      <button class="btn-primary" onclick="validateAndNext('mundo','screen-step4',4)">Siguiente →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     SCREEN: PASO 4 — Por lo que te Pagan
+============================================================ -->
+<div class="screen step-screen" id="screen-step4">
+  <div class="step-container">
+    <div class="step-header">
+      <div class="step-number">
+        <div class="step-dot dot-green">4</div>
+        <span class="step-label">Pilar 4 de 4 · Por lo que te Pueden Pagar</span>
+      </div>
+      <h2 class="step-q-title">¿Por qué actividades o servicios has recibido (o podrías recibir) una compensación?</h2>
+      <p class="step-q-sub">Piensa en trabajos, proyectos freelance, negocios o cualquier intercambio de valor económico. No te limites a lo actual — incluye lo que podría monetizarse.</p>
+    </div>
+
+    <div class="tag-input-area">
+      <div class="tags-display" id="tags-pagan"></div>
+      <input type="text" class="tag-input" id="input-pagan" placeholder="Ej: consultoría, diseño web, coaching, ventas..." onkeydown="handleTagInput(event, 'pagan', 'green')">
+      <div class="tag-hint">↵ Presiona Enter para agregar · Clic en la etiqueta para eliminar</div>
+    </div>
+
+    <div class="suggestions">
+      <div class="section-label" style="width:100%;margin-bottom:4px">Sugerencias:</div>
+      <span class="suggestion-chip" onclick="addSuggestion('pagan','green','Consultoría')">Consultoría</span>
+      <span class="suggestion-chip" onclick="addSuggestion('pagan','green','Coaching o mentoría')">Coaching o mentoría</span>
+      <span class="suggestion-chip" onclick="addSuggestion('pagan','green','Freelance creativo')">Freelance creativo</span>
+      <span class="suggestion-chip" onclick="addSuggestion('pagan','green','Desarrollo de software')">Desarrollo de software</span>
+      <span class="suggestion-chip" onclick="addSuggestion('pagan','green','Venta de productos')">Venta de productos</span>
+      <span class="suggestion-chip" onclick="addSuggestion('pagan','green','Docencia o talleres')">Docencia o talleres</span>
+      <span class="suggestion-chip" onclick="addSuggestion('pagan','green','Servicios profesionales')">Servicios profesionales</span>
+      <span class="suggestion-chip" onclick="addSuggestion('pagan','green','Creación de contenido')">Creación de contenido</span>
+    </div>
+
+    <div class="step-nav">
+      <button class="btn-back" onclick="goToScreen('screen-step3')">← Atrás</button>
+      <div class="step-dots">
+        <div class="sdot"></div>
+        <div class="sdot"></div>
+        <div class="sdot"></div>
+        <div class="sdot active"></div>
+      </div>
+      <button class="btn-primary" onclick="validateAndNext('pagan','screen-reflection',5)">Siguiente →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     SCREEN: REFLEXIÓN PROFUNDA
+============================================================ -->
+<div class="screen" id="screen-reflection" style="padding:120px 24px 80px;align-items:center;justify-content:center;">
+  <div class="reflection-container">
+    <div class="section-label">✦ Reflexión profunda</div>
+    <h2 class="section-title" style="margin-bottom:12px">Las preguntas<br>que importan</h2>
+    <p style="font-size:0.9rem;color:rgba(245,240,232,0.5);margin-bottom:40px;line-height:1.7">Estas preguntas van más allá de las listas. Tómate el tiempo necesario para responder desde tu interior. No hay respuestas correctas o incorrectas.</p>
+
+    <div class="question-block">
+      <div class="q-label">Pregunta 1</div>
+      <div class="q-text">Si el dinero no fuera un problema, ¿cómo pasarías tu tiempo?</div>
+      <div class="q-sub">Describe un día ideal en tu vida plena</div>
+      <textarea class="textarea-styled" id="q1" placeholder="Escribe libremente aquí..."></textarea>
+    </div>
+
+    <div class="question-block">
+      <div class="q-label">Pregunta 2</div>
+      <div class="q-text">¿Qué legado quieres dejar cuando ya no estés?</div>
+      <div class="q-sub">¿Cómo quieres ser recordado por las personas que amas?</div>
+      <textarea class="textarea-styled" id="q2" placeholder="Escribe libremente aquí..."></textarea>
+    </div>
+
+    <div class="question-block">
+      <div class="q-label">Pregunta 3</div>
+      <div class="q-text">¿Cuándo fue la última vez que te sentiste completamente vivo y lleno de propósito?</div>
+      <div class="q-sub">¿Qué estabas haciendo? ¿Con quién? ¿Por qué?</div>
+      <textarea class="textarea-styled" id="q3" placeholder="Describe ese momento..."></textarea>
+    </div>
+
+    <div style="display:flex;gap:16px;margin-top:40px;flex-wrap:wrap">
+      <button class="btn-back" onclick="goToScreen('screen-step4')">← Atrás</button>
+      <button class="btn-primary" onclick="generateResult()" style="flex:1;justify-content:center">
+        Revelar mi Ikigai ✦
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     SCREEN: LOADING
+============================================================ -->
+<div class="screen" id="screen-loading" style="min-height:100vh;align-items:center;justify-content:center;text-align:center;gap:24px;">
+  <div class="loading-ring"></div>
+  <div>
+    <div class="loading-text">Encontrando tu Ikigai...</div>
+    <div class="loading-sub" style="margin-top:8px">Analizando tus respuestas</div>
+  </div>
+  <div id="loading-messages" style="font-size:0.8rem;color:var(--muted);margin-top:8px;font-style:italic;height:20px;"></div>
+</div>
+
+<!-- ============================================================
+     SCREEN: RESULTADO
+============================================================ -->
+<div class="screen" id="screen-result">
+  <div class="result-bg-orb"></div>
+  <div class="result-container">
+
+    <!-- Hero result -->
+    <div class="result-hero-text">
+      <span class="result-kanji">生き甲斐</span>
+      <h2 class="result-title" id="result-title">Tu Ikigai ha sido Revelado</h2>
+      <p class="result-subtitle" id="result-subtitle">La intersección única entre lo que amas, lo que haces bien, lo que el mundo necesita y lo que puede sustentarte.</p>
+    </div>
+
+    <!-- Diagrama resultado con datos reales -->
+    <div class="result-diagram-wrap">
+      <div class="result-ikigai" id="result-diagram">
+        <div class="r-circle r-c-top" id="r-amas-circle">Lo que<br>Amas</div>
+        <div class="r-circle r-c-left" id="r-bueno-circle">En lo que eres<br>Bueno</div>
+        <div class="r-circle r-c-bottom" id="r-mundo-circle">Lo que el Mundo<br>Necesita</div>
+        <div class="r-circle r-c-right" id="r-pagan-circle">Por lo que te<br>Pagan</div>
+        <div class="r-center" id="r-center-text">Tu<br>Ikigai</div>
+      </div>
+    </div>
+
+    <!-- Statement de propósito -->
+    <div class="ikigai-statement">
+      <div class="statement-label">✦ Tu declaración de propósito</div>
+      <div class="statement-text" id="ikigai-statement-text">
+        Cargando tu propósito...
+      </div>
+    </div>
+
+    <!-- Pillars detalle -->
+    <div class="result-pillars" id="result-pillars">
+      <!-- se llena con JS -->
+    </div>
+
+    <!-- Conceptos intermedios -->
+    <div style="margin-bottom:32px">
+      <div class="section-label">✦ Tus intersecciones</div>
+      <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:16px" id="intersections-grid">
+        <!-- JS -->
+      </div>
+    </div>
+
+    <!-- Insights -->
+    <div class="section-label" style="margin-bottom:16px">✦ Reflexiones para tu camino</div>
+    <div class="insights-grid" id="insights-grid">
+      <!-- JS -->
+    </div>
+
+    <!-- Reflexiones personales -->
+    <div id="reflections-section" style="margin-bottom:48px;display:none">
+      <div class="section-label" style="margin-bottom:16px">✦ Tu voz interior</div>
+      <div class="ikigai-statement" id="reflection-display" style="text-align:left;padding:32px">
+        <!-- JS -->
+      </div>
+    </div>
+
+    <!-- CTA final -->
+    <div style="text-align:center;padding:60px 0 20px;border-top:1px solid rgba(255,255,255,0.07)">
+      <div class="section-label" style="margin-bottom:12px">✦ El camino comienza ahora</div>
+      <h3 class="section-title" style="font-size:1.8rem;margin-bottom:16px">El Ikigai es un viaje,<br>no un destino</h3>
+      <p style="font-size:0.9rem;color:rgba(245,240,232,0.5);margin-bottom:32px;line-height:1.7;max-width:480px;margin-left:auto;margin-right:auto">
+        Tu propósito evolucionará a medida que crezcas. Regresa a esta experiencia cada 3-6 meses para recalibrar tu Ikigai con quien te estás convirtiendo.
+      </p>
+      <div class="result-actions">
+        <button class="btn-primary" onclick="shareResult()">Compartir mi Ikigai ✦</button>
+        <button class="btn-ghost" onclick="resetApp()">↺ Volver a comenzar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// STATE
+// ============================================================
+const state = {
+  tags: { amas: [], bueno: [], mundo: [], pagan: [] },
+  sliders: { confianza: 7 },
+  reflections: { q1: '', q2: '', q3: '' }
+};
+
+// ============================================================
+// NAVIGATION
+// ============================================================
+function goToScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  const target = document.getElementById(id);
+  if (target) {
+    target.classList.add('active');
+    window.scrollTo(0, 0);
+    updateProgress(id);
+  }
+}
+
+function updateProgress(screenId) {
+  const map = {
+    'screen-hero': 0,
+    'screen-intro': 8,
+    'screen-step1': 22,
+    'screen-step2': 40,
+    'screen-step3': 58,
+    'screen-step4': 76,
+    'screen-reflection': 88,
+    'screen-loading': 95,
+    'screen-result': 100
+  };
+  const pct = map[screenId] ?? 0;
+  document.getElementById('progressBar').style.width = pct + '%';
+
+  const labels = {
+    'screen-hero': 'Bienvenida',
+    'screen-intro': '¿Qué es el Ikigai?',
+    'screen-step1': 'Paso 1 · Lo que Amas',
+    'screen-step2': 'Paso 2 · Tus Talentos',
+    'screen-step3': 'Paso 3 · El Mundo',
+    'screen-step4': 'Paso 4 · Valor Económico',
+    'screen-reflection': 'Reflexión Profunda',
+    'screen-loading': 'Analizando...',
+    'screen-result': 'Tu Ikigai ✦'
+  };
+  document.getElementById('navStep').textContent = labels[screenId] ?? '';
+}
+
+// ============================================================
+// TAG SYSTEM
+// ============================================================
+function handleTagInput(e, field, color) {
+  if (e.key === 'Enter') {
+    e.preventDefault();
+    const val = e.target.value.trim();
+    if (val) addTag(field, color, val);
+    e.target.value = '';
+  }
+}
+
+function addTag(field, color, text) {
+  if (!text || state.tags[field].includes(text)) return;
+  state.tags[field].push(text);
+  renderTags(field, color);
+}
+
+function addSuggestion(field, color, text) {
+  addTag(field, color, text);
+  showToast(`"${text}" agregado ✓`);
+}
+
+function removeTag(field, color, text) {
+  state.tags[field] = state.tags[field].filter(t => t !== text);
+  renderTags(field, color);
+}
+
+function renderTags(field, color) {
+  const container = document.getElementById('tags-' + field);
+  container.innerHTML = '';
+  state.tags[field].forEach(text => {
+    const tag = document.createElement('div');
+    tag.className = `tag tag-${color}`;
+    tag.innerHTML = `<span>${text}</span><span class="tag-remove" onclick="removeTag('${field}','${color}','${text.replace(/'/g,"\\'")}')">×</span>`;
+    container.appendChild(tag);
+  });
+}
+
+function validateAndNext(field, nextScreen, step) {
+  if (state.tags[field].length === 0) {
+    showToast('Agrega al menos una respuesta para continuar');
+    const input = document.getElementById('input-' + field);
+    if (input) { input.focus(); input.style.borderBottom = '2px solid var(--coral)'; setTimeout(() => input.style.borderBottom='', 2000); }
+    return;
+  }
+  // Save slider if exists
+  const slider = document.getElementById('slider-confianza');
+  if (slider) state.sliders.confianza = parseInt(slider.value);
+  goToScreen(nextScreen);
+}
+
+// ============================================================
+// TOAST
+// ============================================================
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// ============================================================
+// CONCEPT INFO
+// ============================================================
+function showConceptInfo(concept) {
+  const info = {
+    pasion: 'La Pasión nace cuando lo que amas se une con lo que haces bien. Es energizante pero puede no ser sostenible económicamente si no se conecta con las otras dimensiones.',
+    mision: 'La Misión surge cuando lo que amas coincide con lo que el mundo necesita. Te da un sentido de contribución y significado más allá de ti mismo.',
+    vocacion: 'La Vocación es cuando eres bueno en algo que el mundo necesita. Puedes sentirte útil pero quizás no completamente realizado si no lo amas profundamente.',
+    profesion: 'La Profesión ocurre cuando tus talentos son remunerados. Te da estabilidad pero puede sentirse vacía si no te conecta con tu pasión y misión.'
+  };
+  showToast(info[concept]);
+}
+
+// ============================================================
+// GENERATE RESULT
+// ============================================================
+async function generateResult() {
+  state.reflections.q1 = document.getElementById('q1').value;
+  state.reflections.q2 = document.getElementById('q2').value;
+  state.reflections.q3 = document.getElementById('q3').value;
+
+  goToScreen('screen-loading');
+
+  const messages = [
+    'Explorando lo que amas...',
+    'Analizando tus talentos...',
+    'Mapeando tu impacto en el mundo...',
+    'Calculando tu valor económico...',
+    'Tejiendo las intersecciones...',
+    'Revelando tu propósito único...'
+  ];
+
+  let mi = 0;
+  const msgEl = document.getElementById('loading-messages');
+  const interval = setInterval(() => {
+    if (mi < messages.length) {
+      msgEl.style.opacity = 0;
+      setTimeout(() => { msgEl.textContent = messages[mi++]; msgEl.style.opacity = 1; }, 300);
+    }
+  }, 700);
+
+  // Call Claude API for personalized insights
+  try {
+    const prompt = `Eres un coach experto en Ikigai y desarrollo personal. Analiza estos datos y genera un resultado personalizado en JSON.
+
+DATOS DEL USUARIO:
+- Lo que ama: ${state.tags.amas.join(', ')}
+- En lo que es bueno: ${state.tags.bueno.join(', ')}
+- Lo que el mundo necesita (según él): ${state.tags.mundo.join(', ')}
+- Por lo que le pueden pagar: ${state.tags.pagan.join(', ')}
+- Nivel de confianza en sus talentos: ${state.sliders.confianza}/10
+- Reflexión 1 (si no fuera problema el dinero): ${state.reflections.q1 || 'No respondida'}
+- Reflexión 2 (legado): ${state.reflections.q2 || 'No respondida'}
+- Reflexión 3 (momento de propósito): ${state.reflections.q3 || 'No respondida'}
+
+Genera una respuesta JSON con exactamente esta estructura (sin markdown, sin backticks, solo JSON puro):
+{
+  "declaracion": "Una oración poderosa y personalizada de 20-35 palabras que describa el propósito de vida único de esta persona, usando elementos específicos de sus respuestas. Debe empezar con 'Mi propósito es...' o 'Estoy aquí para...' o similar.",
+  "titulo": "Un título evocador de 4-7 palabras que nombre su arquetipo de propósito (ej: 'El Creador que Transforma Comunidades')",
+  "pasion": "Una frase de 10-15 palabras que describa la intersección entre lo que ama y sus talentos",
+  "mision": "Una frase de 10-15 palabras sobre la intersección entre lo que ama y lo que el mundo necesita",
+  "vocacion": "Una frase de 10-15 palabras sobre la intersección entre sus talentos y el impacto en el mundo",
+  "profesion": "Una frase de 10-15 palabras sobre la intersección entre sus talentos y lo económico",
+  "insight1": { "titulo": "título de 3-5 palabras", "texto": "reflexión motivadora de 20-30 palabras específica a sus respuestas" },
+  "insight2": { "titulo": "título de 3-5 palabras", "texto": "reflexión motivadora de 20-30 palabras específica a sus respuestas" },
+  "insight3": { "titulo": "título de 3-5 palabras", "texto": "reflexión motivadora de 20-30 palabras específica a sus respuestas" },
+  "proximoPaso": "Una acción concreta y específica de 20-30 palabras que esta persona puede tomar esta semana para vivir su Ikigai"
+}`;
+
+    const response = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-6',
+        max_tokens: 1000,
+        messages: [{ role: 'user', content: prompt }]
+      })
+    });
+
+    const data = await response.json();
+    const rawText = data.content.map(b => b.text || '').join('');
+
+    let result;
+    try {
+      const clean = rawText.replace(/```json|```/g, '').trim();
+      result = JSON.parse(clean);
+    } catch {
+      result = buildFallbackResult();
+    }
+
+    clearInterval(interval);
+    setTimeout(() => {
+      renderResult(result);
+      goToScreen('screen-result');
+    }, 800);
+
+  } catch (err) {
+    clearInterval(interval);
+    setTimeout(() => {
+      renderResult(buildFallbackResult());
+      goToScreen('screen-result');
+    }, 800);
+  }
+}
+
+function buildFallbackResult() {
+  const amas = state.tags.amas.slice(0,2).join(' y ') || 'tus pasiones';
+  const bueno = state.tags.bueno.slice(0,1)[0] || 'tus talentos';
+  const mundo = state.tags.mundo.slice(0,1)[0] || 'tu comunidad';
+  return {
+    declaracion: `Mi propósito es usar mi habilidad en ${bueno} para ${amas}, generando un impacto real en ${mundo} de una manera que me permita vivir con plenitud y abundancia.`,
+    titulo: `El Artífice del Cambio Consciente`,
+    pasion: `Cuando combinas ${amas} con tu talento en ${bueno}, nace tu pasión más auténtica.`,
+    mision: `Tu amor por lo que haces, unido a la necesidad de ${mundo}, define tu misión de vida.`,
+    vocacion: `Eres llamado a servir al mundo con ${bueno} donde más se necesita.`,
+    profesion: `Tu talento en ${bueno} tiene un valor económico real y sostenible en el mercado.`,
+    insight1: { titulo: 'Tu mayor fortaleza', texto: `La combinación de ${amas} y ${bueno} es tu ventaja competitiva más poderosa y difícil de replicar.` },
+    insight2: { titulo: 'Tu llamado más profundo', texto: `La urgencia que sientes por ${mundo} no es coincidencia — es la brújula de tu propósito señalando hacia donde debes ir.` },
+    insight3: { titulo: 'El próximo paso', texto: `No necesitas tener todo claro para comenzar. Da un pequeño paso esta semana conectando una de tus fortalezas con alguien que necesite ayuda.` },
+    proximoPaso: `Esta semana, identifica una persona o comunidad que se beneficiaría de tu habilidad en ${bueno} y ofrece tu ayuda de forma concreta y medible.`
+  };
+}
+
+function renderResult(r) {
+  // Title
+  document.getElementById('result-title').textContent = r.titulo || 'Tu Ikigai Revelado';
+
+  // Statement
+  document.getElementById('ikigai-statement-text').innerHTML =
+    (r.declaracion || '').replace(/(amas|talentos|mundo|propósito|ikigai)/gi, w => `<em>${w}</em>`);
+
+  // Update diagram circles with user data
+  const top3 = (arr) => arr.slice(0,3).join(' · ');
+  document.getElementById('r-amas-circle').innerHTML = `<div style="font-size:0.6rem;opacity:0.6;margin-bottom:4px">Amas</div><div>${top3(state.tags.amas)}</div>`;
+  document.getElementById('r-bueno-circle').innerHTML = `<div style="font-size:0.6rem;opacity:0.6;margin-bottom:4px">Talento</div><div>${top3(state.tags.bueno)}</div>`;
+  document.getElementById('r-mundo-circle').innerHTML = `<div style="font-size:0.6rem;opacity:0.6;margin-bottom:4px">Mundo</div><div>${top3(state.tags.mundo)}</div>`;
+  document.getElementById('r-pagan-circle').innerHTML = `<div style="font-size:0.6rem;opacity:0.6;margin-bottom:4px">Valor</div><div>${top3(state.tags.pagan)}</div>`;
+
+  // Pillars
+  const pillars = document.getElementById('result-pillars');
+  pillars.innerHTML = `
+    <div class="pillar-card">
+      <div class="pillar-header">
+        <div class="pillar-dot" style="background:var(--gold)"></div>
+        <div class="pillar-label">Lo que Amas</div>
+      </div>
+      <div class="pillar-items">${state.tags.amas.map(t => `<div class="pillar-tag tag-gold">${t}</div>`).join('')}</div>
+    </div>
+    <div class="pillar-card">
+      <div class="pillar-header">
+        <div class="pillar-dot" style="background:var(--coral)"></div>
+        <div class="pillar-label">En lo que eres Bueno</div>
+      </div>
+      <div class="pillar-items">${state.tags.bueno.map(t => `<div class="pillar-tag tag-coral">${t}</div>`).join('')}</div>
+    </div>
+    <div class="pillar-card">
+      <div class="pillar-header">
+        <div class="pillar-dot" style="background:var(--indigo)"></div>
+        <div class="pillar-label">Lo que el Mundo Necesita</div>
+      </div>
+      <div class="pillar-items">${state.tags.mundo.map(t => `<div class="pillar-tag tag-indigo">${t}</div>`).join('')}</div>
+    </div>
+    <div class="pillar-card">
+      <div class="pillar-header">
+        <div class="pillar-dot" style="background:#78C878"></div>
+        <div class="pillar-label">Por lo que te Pueden Pagar</div>
+      </div>
+      <div class="pillar-items">${state.tags.pagan.map(t => `<div class="pillar-tag tag-green">${t}</div>`).join('')}</div>
+    </div>
+  `;
+
+  // Intersections
+  const igrid = document.getElementById('intersections-grid');
+  igrid.innerHTML = `
+    <div class="pillar-card" style="grid-column:span 1">
+      <div style="font-size:0.65rem;letter-spacing:0.2em;text-transform:uppercase;color:var(--gold);margin-bottom:8px;opacity:0.7">🔥 Tu Pasión</div>
+      <div style="font-size:0.85rem;line-height:1.5;color:rgba(245,240,232,0.8)">${r.pasion || ''}</div>
+    </div>
+    <div class="pillar-card">
+      <div style="font-size:0.65rem;letter-spacing:0.2em;text-transform:uppercase;color:#9AA8E8;margin-bottom:8px;opacity:0.7">🌍 Tu Misión</div>
+      <div style="font-size:0.85rem;line-height:1.5;color:rgba(245,240,232,0.8)">${r.mision || ''}</div>
+    </div>
+    <div class="pillar-card">
+      <div style="font-size:0.65rem;letter-spacing:0.2em;text-transform:uppercase;color:#F08060;margin-bottom:8px;opacity:0.7">🛠️ Tu Vocación</div>
+      <div style="font-size:0.85rem;line-height:1.5;color:rgba(245,240,232,0.8)">${r.vocacion || ''}</div>
+    </div>
+    <div class="pillar-card">
+      <div style="font-size:0.65rem;letter-spacing:0.2em;text-transform:uppercase;color:#90D890;margin-bottom:8px;opacity:0.7">💎 Tu Profesión</div>
+      <div style="font-size:0.85rem;line-height:1.5;color:rgba(245,240,232,0.8)">${r.profesion || ''}</div>
+    </div>
+  `;
+
+  // Insights
+  const icons = ['🌟', '🧭', '🚀'];
+  const ins = document.getElementById('insights-grid');
+  ins.innerHTML = [
+    { ...r.insight1, icon: icons[0] },
+    { ...r.insight2, icon: icons[1] },
+    { ...r.insight3, icon: icons[2] }
+  ].map(i => `
+    <div class="insight-card">
+      <div class="insight-icon">${i.icon}</div>
+      <div class="insight-content">
+        <div class="insight-title">${i.titulo || ''}</div>
+        <div class="insight-text">${i.texto || ''}</div>
+      </div>
+    </div>
+  `).join('');
+
+  // Next step
+  if (r.proximoPaso) {
+    const ns = document.createElement('div');
+    ns.className = 'ikigai-statement';
+    ns.style.marginBottom = '32px';
+    ns.innerHTML = `
+      <div class="statement-label">✦ Tu próximo paso concreto</div>
+      <div class="statement-text" style="font-size:1.1rem">${r.proximoPaso}</div>
+    `;
+    document.getElementById('insights-grid').after(ns);
+  }
+
+  // Reflections
+  const hasReflections = state.reflections.q1 || state.reflections.q2 || state.reflections.q3;
+  if (hasReflections) {
+    const reflSec = document.getElementById('reflections-section');
+    reflSec.style.display = 'block';
+    const rd = document.getElementById('reflection-display');
+    rd.innerHTML = [
+      state.reflections.q1 ? `<div style="margin-bottom:20px"><div class="q-label">Si el dinero no fuera problema</div><p style="font-size:0.9rem;color:rgba(245,240,232,0.7);line-height:1.7">${state.reflections.q1}</p></div>` : '',
+      state.reflections.q2 ? `<div style="margin-bottom:20px"><div class="q-label">Tu legado</div><p style="font-size:0.9rem;color:rgba(245,240,232,0.7);line-height:1.7">${state.reflections.q2}</p></div>` : '',
+      state.reflections.q3 ? `<div><div class="q-label">Tu momento de propósito</div><p style="font-size:0.9rem;color:rgba(245,240,232,0.7);line-height:1.7">${state.reflections.q3}</p></div>` : ''
+    ].join('');
+  }
+}
+
+// ============================================================
+// SHARE
+// ============================================================
+function shareResult() {
+  const text = document.getElementById('ikigai-statement-text')?.textContent || '';
+  if (navigator.share) {
+    navigator.share({
+      title: 'Descubrí mi Ikigai ✦',
+      text: `Mi propósito de vida: "${text.substring(0,100)}..." Descubrí mi Ikigai en esta experiencia interactiva.`,
+      url: window.location.href
+    }).catch(() => copyToClipboard(text));
+  } else {
+    copyToClipboard(text);
+  }
+}
+
+function copyToClipboard(text) {
+  navigator.clipboard.writeText(text).then(() => {
+    showToast('✓ Copiado al portapapeles');
+  }).catch(() => showToast('Comparte tu propósito con el mundo ✦'));
+}
+
+// ============================================================
+// RESET
+// ============================================================
+function resetApp() {
+  // Clear state
+  Object.keys(state.tags).forEach(k => state.tags[k] = []);
+  ['q1','q2','q3'].forEach(id => { const el = document.getElementById(id); if(el) el.value = ''; });
+  // Clear tag displays
+  ['amas','bueno','mundo','pagan'].forEach(f => {
+    const el = document.getElementById('tags-'+f); if(el) el.innerHTML='';
+  });
+  // Clear inputs
+  ['input-amas','input-bueno','input-mundo','input-pagan'].forEach(id => {
+    const el = document.getElementById(id); if(el) el.value='';
+  });
+  // Remove dynamically added next step card if present
+  document.querySelectorAll('#insights-grid + .ikigai-statement').forEach(el => el.remove());
+  document.getElementById('reflections-section').style.display = 'none';
+  goToScreen('screen-hero');
+}
+
+// ============================================================
+// INIT
+// ============================================================
+updateProgress('screen-hero');
+</script>
+</body>
+</html>
