@@ -821,62 +821,65 @@
     margin: 0 auto;
   }
 
-  /* Ikigai live diagram result */
-  .result-diagram-wrap {
-    display: flex;
-    flex-direction: column;
+  /* ---- RESULT DIAGRAM (SVG-based, data outside circles) ---- */
+  .result-diagram-wrap { margin-bottom: 56px; }
+
+  .result-map {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    grid-template-rows: auto auto auto;
+    gap: 20px;
     align-items: center;
-    gap: 48px;
-    margin-bottom: 60px;
+    justify-items: center;
+    max-width: 820px;
+    margin: 0 auto;
+    padding: 0 16px;
   }
 
-  .result-ikigai {
-    position: relative;
-    width: min(380px, 88vw);
-    height: min(380px, 88vw);
+  .rmap-top    { grid-column: 2; grid-row: 1; }
+  .rmap-left   { grid-column: 1; grid-row: 2; justify-self: end; }
+  .rmap-center { grid-column: 2; grid-row: 2; }
+  .rmap-right  { grid-column: 3; grid-row: 2; justify-self: start; }
+  .rmap-bottom { grid-column: 2; grid-row: 3; }
+
+  @media (max-width: 680px) {
+    .result-map { display: flex; flex-direction: column; align-items: stretch; gap: 12px; }
+    .rmap-center { order: -1; align-self: center; }
   }
 
-  .r-circle {
-    position: absolute;
-    width: 58%;
-    height: 58%;
-    border-radius: 50%;
+  .result-svg-wrap {
+    width: min(260px, 72vw);
+    height: min(260px, 72vw);
+    filter: drop-shadow(0 0 28px rgba(201,168,76,0.14));
+    flex-shrink: 0;
+  }
+  .result-svg-wrap svg { width: 100%; height: 100%; overflow: visible; }
+
+  .rdata-card {
+    background: var(--glass);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    width: 100%;
+    max-width: 200px;
+    border: 1px solid rgba(255,255,255,0.06);
+    transition: all 0.3s var(--ease);
+  }
+  @media (max-width: 680px) { .rdata-card { max-width: 100%; } }
+  .rdata-card:hover { background: var(--glass-b); transform: translateY(-2px); }
+
+  .rdata-eyebrow {
+    font-size: 0.58rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    font-weight: 700;
+    margin-bottom: 8px;
     display: flex;
     align-items: center;
-    justify-content: center;
-    font-size: 0.68rem;
-    text-align: center;
-    padding: 12px;
-    line-height: 1.4;
-    font-weight: 500;
+    gap: 5px;
   }
-
-  .r-c-top    { top: 0; left: 50%; transform: translateX(-50%); background: rgba(201,168,76,0.12); border: 1px solid rgba(201,168,76,0.35); color: var(--gold-light); }
-  .r-c-bottom { bottom: 0; left: 50%; transform: translateX(-50%); background: rgba(107,127,212,0.12); border: 1px solid rgba(107,127,212,0.35); color: #9AA8E8; }
-  .r-c-left   { top: 50%; left: 0; transform: translateY(-50%); background: rgba(232,100,74,0.12); border: 1px solid rgba(232,100,74,0.35); color: #F08060; }
-  .r-c-right  { top: 50%; right: 0; transform: translateY(-50%); background: rgba(120,200,120,0.12); border: 1px solid rgba(120,200,120,0.35); color: #90D890; }
-
-  .r-center {
-    position: absolute;
-    top: 50%; left: 50%;
-    transform: translate(-50%,-50%);
-    width: 30%; height: 30%;
-    background: linear-gradient(135deg, rgba(201,168,76,0.3), rgba(232,100,74,0.3));
-    border: 2px solid var(--gold);
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    text-align: center;
-    font-family: var(--font-d);
-    font-size: 0.65rem;
-    color: var(--gold);
-    z-index: 5;
-    padding: 8px;
-    line-height: 1.3;
-    box-shadow: 0 0 40px rgba(201,168,76,0.3);
-    animation: centerPulse 3s ease-in-out infinite;
-  }
+  .rdata-dot { width: 5px; height: 5px; border-radius: 50%; flex-shrink: 0; }
+  .rdata-tags { display: flex; flex-wrap: wrap; gap: 4px; }
+  .rdata-tag { padding: 3px 10px; border-radius: 50px; font-size: 0.7rem; line-height: 1.5; }
 
   /* Result pillars */
   .result-pillars {
@@ -1208,84 +1211,819 @@
 </div>
 
 <!-- ============================================================
-     SCREEN: INTRO / ABOUT IKIGAI
+     SCREEN: INTRO — EXPLORADOR INTERACTIVO DEL DIAGRAMA
 ============================================================ -->
 <div class="screen" id="screen-intro">
-  <div style="max-width:1000px;width:100%;margin:80px auto 0;padding:40px 24px 80px;">
+<style>
+/* ---- INTRO EXPLORER STYLES ---- */
+#screen-intro {
+  padding: 0;
+  min-height: 100vh;
+  background: var(--bg);
+}
 
-    <div class="section-label">✦ El concepto</div>
-    <div class="intro-grid">
-      <div>
-        <h2 class="section-title">La razón de<br>levantarse cada mañana</h2>
-        <p class="section-body">
-          El <em style="color:var(--gold)">Ikigai</em> (生き甲斐) es un concepto japonés que significa "razón de ser". Surge de la convergencia de cuatro dimensiones fundamentales de tu vida. Cuando estas cuatro áreas se alinean, nace tu propósito único y auténtico.
-        </p>
-        <button class="btn-primary" onclick="goToScreen('screen-step1')">
-          Iniciar el cuestionario →
-        </button>
-      </div>
+.intro-hero {
+  text-align: center;
+  padding: 100px 24px 48px;
+  position: relative;
+}
 
-      <!-- Diagrama interactivo -->
-      <div>
-        <div class="ikigai-diagram">
-          <div class="ikigai-circle c-amas" title="Lo que amas">
-            Lo que<br><strong>Amas</strong>
-          </div>
-          <div class="ikigai-circle c-mundo" title="Lo que el mundo necesita">
-            Lo que el Mundo<br><strong>Necesita</strong>
-          </div>
-          <div class="ikigai-circle c-bueno" title="En lo que eres bueno">
-            En lo que<br>eres <strong>Bueno</strong>
-          </div>
-          <div class="ikigai-circle c-pagan" title="Por lo que te pueden pagar">
-            Por lo que te<br>pueden <strong>Pagar</strong>
-          </div>
-          <div class="ikigai-center">
-            Tu<br>Ikigai
-          </div>
+.intro-hero-tag {
+  display: inline-block;
+  font-size: 0.68rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--gold);
+  border: 1px solid rgba(201,168,76,0.3);
+  padding: 6px 16px;
+  border-radius: 50px;
+  margin-bottom: 24px;
+}
 
-          <div class="intersection-label int-passion">Pasión</div>
-          <div class="intersection-label int-mision">Misión</div>
-          <div class="intersection-label int-vocacion">Vocación</div>
-          <div class="intersection-label int-profesion">Profesión</div>
-        </div>
-      </div>
-    </div>
+.intro-hero h2 {
+  font-family: var(--font-d);
+  font-size: clamp(2rem, 5vw, 3.8rem);
+  font-weight: 400;
+  line-height: 1.15;
+  margin-bottom: 16px;
+}
 
-    <!-- 4 conceptos -->
-    <div style="margin-top:60px">
-      <div class="section-label">✦ Los cuatro pilares</div>
-      <div class="four-concepts">
-        <div class="concept-card" onclick="showConceptInfo('pasion')">
-          <div class="concept-icon">🔥</div>
-          <div class="concept-name" style="color:var(--gold-light)">Pasión</div>
-          <div class="concept-desc">Lo que <strong>amas</strong> + lo que <strong>haces bien</strong>. Te da energía pero quizás no ingresos todavía.</div>
-        </div>
-        <div class="concept-card" onclick="showConceptInfo('mision')">
-          <div class="concept-icon">🌍</div>
-          <div class="concept-name" style="color:#9AA8E8">Misión</div>
-          <div class="concept-desc">Lo que <strong>amas</strong> + lo que el <strong>mundo necesita</strong>. Te da significado y conexión con otros.</div>
-        </div>
-        <div class="concept-card" onclick="showConceptInfo('vocacion')">
-          <div class="concept-icon">🛠️</div>
-          <div class="concept-name" style="color:#F08060">Vocación</div>
-          <div class="concept-desc">Lo que el mundo <strong>necesita</strong> + en lo que eres <strong>bueno</strong>. Satisface pero puede vaciarte si no lo amas.</div>
-        </div>
-        <div class="concept-card" onclick="showConceptInfo('profesion')">
-          <div class="concept-icon">💎</div>
-          <div class="concept-name" style="color:#90D890">Profesión</div>
-          <div class="concept-desc">Lo que eres <strong>bueno</strong> + por lo que te <strong>pagan</strong>. Da seguridad pero puede sentirse vacío.</div>
-        </div>
-      </div>
-    </div>
+.intro-hero p {
+  font-size: 1rem;
+  color: rgba(245,240,232,0.55);
+  max-width: 520px;
+  margin: 0 auto 12px;
+  line-height: 1.7;
+}
 
-    <div style="text-align:center;margin-top:60px">
-      <button class="btn-primary" onclick="goToScreen('screen-step1')">
-        Descubrir mi Ikigai ✦
-      </button>
+.intro-hint {
+  font-size: 0.75rem;
+  color: var(--muted);
+  letter-spacing: 0.1em;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.hint-dot {
+  width: 6px; height: 6px;
+  background: var(--gold);
+  border-radius: 50%;
+  animation: blink 1.5s ease-in-out infinite;
+}
+
+@keyframes blink {
+  0%,100% { opacity: 0.3; }
+  50%      { opacity: 1; }
+}
+
+/* ---- EXPLORER LAYOUT ---- */
+.explorer-layout {
+  display: grid;
+  grid-template-columns: 1fr min(480px,48%) 1fr;
+  gap: 0;
+  align-items: start;
+  padding: 20px 40px 60px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+@media (max-width: 900px) {
+  .explorer-layout {
+    grid-template-columns: 1fr;
+    padding: 16px 20px 60px;
+  }
+  .explorer-left, .explorer-right { display: none; }
+  .explorer-left.mobile-show, .explorer-right.mobile-show { display: block; }
+}
+
+/* ---- SVG DIAGRAM ---- */
+.diagram-wrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+  max-width: 480px;
+  margin: 0 auto;
+  filter: drop-shadow(0 0 40px rgba(201,168,76,0.08));
+}
+
+.diagram-wrap svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* SVG circles */
+.ik-circle {
+  transition: all 0.35s cubic-bezier(0.4,0,0.2,1);
+  cursor: pointer;
+}
+
+.ik-circle:hover { filter: brightness(1.4); }
+.ik-circle.active { filter: brightness(1.6); }
+.ik-circle.dimmed { opacity: 0.25; }
+
+/* Zone labels inside SVG */
+.zone-label {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* Clickable intersection zones */
+.ik-zone {
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.ik-zone:hover { opacity: 0.25; }
+.ik-zone.zone-active { opacity: 0.35; }
+
+/* ---- SIDE PANELS ---- */
+.explorer-left, .explorer-right {
+  padding: 24px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  position: sticky;
+  top: 80px;
+}
+
+.side-card {
+  background: rgba(255,255,255,0.03);
+  border: 1.5px solid rgba(255,255,255,0.07);
+  border-radius: var(--radius);
+  padding: 18px 20px;
+  cursor: pointer;
+  transition: all 0.35s var(--ease);
+  position: relative;
+  overflow: hidden;
+  opacity: 0.55; /* dimmed by default */
+}
+
+/* Colored left bar */
+.side-card::before {
+  content: '';
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 3px;
+  border-radius: 0 2px 2px 0;
+  transition: all 0.35s var(--ease);
+  opacity: 0.4;
+}
+
+.side-card.sc-gold::before  { background: var(--gold); }
+.side-card.sc-coral::before { background: var(--coral); }
+.side-card.sc-indigo::before{ background: var(--indigo); }
+.side-card.sc-green::before { background: #78C878; }
+
+/* Pulse dot indicator (shows when active) */
+.side-card::after {
+  content: '';
+  position: absolute;
+  right: 14px; top: 50%;
+  transform: translateY(-50%) scale(0);
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  transition: all 0.35s var(--ease-spring);
+  opacity: 0;
+}
+
+.side-card.sc-gold::after  { background: var(--gold);   box-shadow: 0 0 10px var(--gold); }
+.side-card.sc-coral::after { background: var(--coral);  box-shadow: 0 0 10px var(--coral); }
+.side-card.sc-indigo::after{ background: var(--indigo); box-shadow: 0 0 10px var(--indigo); }
+.side-card.sc-green::after { background: #78C878;       box-shadow: 0 0 10px #78C878; }
+
+/* HOVER — just a gentle preview */
+.side-card:hover {
+  opacity: 0.8;
+  background: rgba(255,255,255,0.05);
+  border-color: rgba(255,255,255,0.14);
+  transform: translateX(3px);
+}
+
+.explorer-right .side-card:hover { transform: translateX(-3px); }
+
+/* ACTIVE — full highlight, unmistakable */
+.side-card.sc-active {
+  opacity: 1 !important;
+  background: rgba(255,255,255,0.07);
+  transform: translateX(6px) !important;
+}
+
+.explorer-right .side-card.sc-active { transform: translateX(-6px) !important; }
+
+.side-card.sc-active::before {
+  width: 4px;
+  opacity: 1;
+}
+
+.side-card.sc-active::after {
+  transform: translateY(-50%) scale(1);
+  opacity: 1;
+  animation: dotPulse 1.5s ease-in-out infinite;
+}
+
+@keyframes dotPulse {
+  0%,100% { box-shadow: 0 0 6px currentColor; }
+  50%      { box-shadow: 0 0 16px currentColor; }
+}
+
+/* Color-specific active borders */
+.side-card.sc-gold.sc-active  { border-color: rgba(201,168,76,0.6);   box-shadow: 0 0 0 1px rgba(201,168,76,0.2),  4px 0 32px rgba(201,168,76,0.12); }
+.side-card.sc-coral.sc-active { border-color: rgba(232,100,74,0.6);   box-shadow: 0 0 0 1px rgba(232,100,74,0.2),  4px 0 32px rgba(232,100,74,0.12); }
+.side-card.sc-indigo.sc-active{ border-color: rgba(107,127,212,0.6);  box-shadow: 0 0 0 1px rgba(107,127,212,0.2), 4px 0 32px rgba(107,127,212,0.12); }
+.side-card.sc-green.sc-active { border-color: rgba(120,200,120,0.6);  box-shadow: 0 0 0 1px rgba(120,200,120,0.2), 4px 0 32px rgba(120,200,120,0.12); }
+
+/* Right-panel mirror glow */
+.explorer-right .side-card.sc-gold.sc-active  { box-shadow: 0 0 0 1px rgba(201,168,76,0.2),  -4px 0 32px rgba(201,168,76,0.12); }
+.explorer-right .side-card.sc-coral.sc-active { box-shadow: 0 0 0 1px rgba(232,100,74,0.2),  -4px 0 32px rgba(232,100,74,0.12); }
+.explorer-right .side-card.sc-indigo.sc-active{ box-shadow: 0 0 0 1px rgba(107,127,212,0.2), -4px 0 32px rgba(107,127,212,0.12); }
+.explorer-right .side-card.sc-green.sc-active { box-shadow: 0 0 0 1px rgba(120,200,120,0.2), -4px 0 32px rgba(120,200,120,0.12); }
+
+.sc-eyebrow {
+  font-size: 0.62rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+  font-weight: 600;
+}
+
+.sc-title {
+  font-family: var(--font-d);
+  font-size: 1rem;
+  margin-bottom: 6px;
+  line-height: 1.3;
+}
+
+.sc-desc {
+  font-size: 0.78rem;
+  color: rgba(245,240,232,0.5);
+  line-height: 1.6;
+}
+
+/* ---- INFO PANEL (bottom, shown on interaction) ---- */
+.info-panel {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 0 40px 32px;
+  transition: all 0.4s var(--ease);
+}
+
+.info-panel-inner {
+  background: linear-gradient(135deg, rgba(201,168,76,0.06), rgba(232,100,74,0.04));
+  border: 1px solid rgba(201,168,76,0.2);
+  border-radius: var(--radius-lg);
+  padding: 32px 36px;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 24px;
+  align-items: start;
+  animation: panelIn 0.35s var(--ease-spring);
+}
+
+@keyframes panelIn {
+  from { opacity:0; transform:translateY(12px) scale(0.98); }
+  to   { opacity:1; transform:translateY(0) scale(1); }
+}
+
+.panel-emoji { font-size: 2.8rem; line-height: 1; margin-top: 4px; }
+
+.panel-tag {
+  font-size: 0.62rem;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+.panel-title {
+  font-family: var(--font-d);
+  font-size: 1.5rem;
+  margin-bottom: 8px;
+  line-height: 1.2;
+}
+
+.panel-desc {
+  font-size: 0.88rem;
+  color: rgba(245,240,232,0.65);
+  line-height: 1.75;
+  margin-bottom: 12px;
+}
+
+.panel-consequence {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 50px;
+  padding: 7px 16px;
+  font-size: 0.78rem;
+  color: rgba(245,240,232,0.55);
+}
+
+.panel-consequence span { color: var(--coral); font-weight: 600; }
+
+/* ---- MOBILE TABS (for small screens) ---- */
+.mobile-tabs {
+  display: none;
+  overflow-x: auto;
+  gap: 8px;
+  padding: 0 20px 16px;
+  scrollbar-width: none;
+}
+.mobile-tabs::-webkit-scrollbar { display: none; }
+
+@media (max-width: 900px) {
+  .mobile-tabs { display: flex; }
+  .info-panel  { padding: 0 20px 32px; }
+  .info-panel-inner { grid-template-columns: 1fr; gap: 16px; }
+}
+
+.mtab {
+  flex-shrink: 0;
+  padding: 8px 18px;
+  border-radius: 50px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  border: 1px solid rgba(255,255,255,0.1);
+  background: var(--glass);
+  color: rgba(245,240,232,0.6);
+  cursor: pointer;
+  transition: all 0.25s;
+}
+.mtab:hover   { background: var(--glass-b); color: var(--white); }
+.mtab.mt-active { color: var(--bg); }
+
+/* ---- PROGRESS STEPS ---- */
+.intro-progress {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  margin-bottom: 24px;
+}
+
+.ip-item {
+  width: 24px; height: 3px;
+  border-radius: 2px;
+  background: rgba(255,255,255,0.08);
+  transition: all 0.4s;
+}
+.ip-item.ip-done { background: var(--gold); }
+
+/* ---- CTA AREA ---- */
+.intro-cta {
+  text-align: center;
+  padding: 40px 24px 80px;
+}
+
+.intro-cta p {
+  font-size: 0.85rem;
+  color: var(--muted);
+  margin-top: 16px;
+}
+
+.explored-count {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.78rem;
+  color: var(--gold);
+  background: rgba(201,168,76,0.08);
+  border: 1px solid rgba(201,168,76,0.2);
+  border-radius: 50px;
+  padding: 6px 16px;
+  margin-bottom: 20px;
+}
+</style>
+
+  <!-- HERO -->
+  <div class="intro-hero">
+    <div class="intro-hero-tag">✦ Filosofía japonesa · 生き甲斐</div>
+    <h2>Antes de comenzar,<br>entiende el mapa</h2>
+    <p>El Ikigai está formado por <strong style="color:var(--white)">4 círculos</strong> que se superponen. Cada zona de intersección tiene un nombre y una consecuencia. <strong style="color:var(--gold)">Explora cada área</strong> para entender qué te transforma.</p>
+    <div class="intro-hint">
+      <div class="hint-dot"></div>
+      Toca cada sección del diagrama para explorarla
     </div>
   </div>
+
+  <!-- PROGRESS DOTS -->
+  <div class="intro-progress" id="intro-progress">
+    <div class="ip-item" data-zone="amas"></div>
+    <div class="ip-item" data-zone="bueno"></div>
+    <div class="ip-item" data-zone="mundo"></div>
+    <div class="ip-item" data-zone="pagan"></div>
+    <div class="ip-item" data-zone="pasion"></div>
+    <div class="ip-item" data-zone="mision"></div>
+    <div class="ip-item" data-zone="vocacion"></div>
+    <div class="ip-item" data-zone="profesion"></div>
+    <div class="ip-item" data-zone="ikigai"></div>
+  </div>
+
+  <!-- MOBILE TABS -->
+  <div class="mobile-tabs">
+    <div class="mtab" onclick="selectZone('amas')">🟡 Lo que Amas</div>
+    <div class="mtab" onclick="selectZone('bueno')">🔴 En lo que eres Bueno</div>
+    <div class="mtab" onclick="selectZone('mundo')">🔵 Lo que Necesita el Mundo</div>
+    <div class="mtab" onclick="selectZone('pagan')">🟢 Por lo que te Pagan</div>
+    <div class="mtab" onclick="selectZone('pasion')">🔥 Pasión</div>
+    <div class="mtab" onclick="selectZone('mision')">🌍 Misión</div>
+    <div class="mtab" onclick="selectZone('vocacion')">🛠️ Vocación</div>
+    <div class="mtab" onclick="selectZone('profesion')">💎 Profesión</div>
+    <div class="mtab" onclick="selectZone('ikigai')">⭐ Ikigai</div>
+  </div>
+
+  <!-- MAIN EXPLORER GRID -->
+  <div class="explorer-layout">
+
+    <!-- LEFT PANEL -->
+    <div class="explorer-left">
+      <div class="side-card sc-gold" onclick="selectZone('amas')" id="card-amas">
+        <div class="sc-eyebrow" style="color:var(--gold)">Círculo 1</div>
+        <div class="sc-title">Lo que <strong>Amas</strong></div>
+        <div class="sc-desc">Tus pasiones profundas, actividades que te absorben y dan alegría natural.</div>
+      </div>
+      <div class="side-card sc-coral" onclick="selectZone('bueno')" id="card-bueno">
+        <div class="sc-eyebrow" style="color:var(--coral)">Círculo 2</div>
+        <div class="sc-title">En lo que eres <strong>Bueno</strong></div>
+        <div class="sc-desc">Tus talentos, habilidades aprendidas y fortalezas naturales reconocidas por otros.</div>
+      </div>
+      <div class="side-card sc-indigo" onclick="selectZone('pasion')" id="card-pasion">
+        <div class="sc-eyebrow" style="color:var(--indigo)">Intersección</div>
+        <div class="sc-title">🔥 Pasión</div>
+        <div class="sc-desc">Amas + Eres Bueno. Energizante pero puede no ser suficiente para vivir de ello.</div>
+      </div>
+    </div>
+
+    <!-- CENTER DIAGRAM -->
+    <div class="diagram-wrap">
+      <svg viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg" id="ikigai-svg">
+        <defs>
+          <filter id="glow">
+            <feGaussianBlur stdDeviation="3" result="blur"/>
+            <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+        </defs>
+
+        <!-- 4 main circles -->
+        <!-- Top: Amas (Gold) -->
+        <circle class="ik-circle" id="circ-amas"
+          cx="200" cy="158" r="120"
+          fill="rgba(201,168,76,0.13)"
+          stroke="rgba(201,168,76,0.55)" stroke-width="1.5"
+          onclick="selectZone('amas')" />
+
+        <!-- Left: Bueno (Coral) -->
+        <circle class="ik-circle" id="circ-bueno"
+          cx="148" cy="250" r="120"
+          fill="rgba(232,100,74,0.12)"
+          stroke="rgba(232,100,74,0.5)" stroke-width="1.5"
+          onclick="selectZone('bueno')" />
+
+        <!-- Bottom: Pagan (Green) -->
+        <circle class="ik-circle" id="circ-pagan"
+          cx="200" cy="272" r="120"
+          fill="rgba(120,200,120,0.12)"
+          stroke="rgba(120,200,120,0.5)" stroke-width="1.5"
+          onclick="selectZone('pagan')" />
+
+        <!-- Right: Mundo (Indigo) -->
+        <circle class="ik-circle" id="circ-mundo"
+          cx="252" cy="250" r="120"
+          fill="rgba(107,127,212,0.12)"
+          stroke="rgba(107,127,212,0.5)" stroke-width="1.5"
+          onclick="selectZone('mundo')" />
+
+        <!-- Center Ikigai -->
+        <circle id="circ-ikigai"
+          cx="200" cy="214" r="38"
+          fill="rgba(201,168,76,0.18)"
+          stroke="rgba(201,168,76,0.8)" stroke-width="2"
+          style="cursor:pointer;transition:all 0.35s"
+          onclick="selectZone('ikigai')" />
+
+        <!-- Intersection hit areas (invisible, just for clicking) -->
+        <!-- Pasion: top-left -->
+        <ellipse class="ik-zone" id="zone-pasion" cx="170" cy="196" rx="28" ry="22"
+          fill="rgba(201,168,76,0.5)" transform="rotate(-20,170,196)"
+          onclick="selectZone('pasion')" />
+        <!-- Mision: top-right -->
+        <ellipse class="ik-zone" id="zone-mision" cx="230" cy="196" rx="28" ry="22"
+          fill="rgba(107,127,212,0.5)" transform="rotate(20,230,196)"
+          onclick="selectZone('mision')" />
+        <!-- Vocacion: bottom-right -->
+        <ellipse class="ik-zone" id="zone-vocacion" cx="234" cy="256" rx="28" ry="22"
+          fill="rgba(107,127,212,0.5)" transform="rotate(-20,234,256)"
+          onclick="selectZone('vocacion')" />
+        <!-- Profesion: bottom-left -->
+        <ellipse class="ik-zone" id="zone-profesion" cx="166" cy="256" rx="28" ry="22"
+          fill="rgba(232,100,74,0.5)" transform="rotate(20,166,256)"
+          onclick="selectZone('profesion')" />
+
+        <!-- CIRCLE LABELS -->
+        <!-- Amas: top -->
+        <text class="zone-label" x="200" y="76" text-anchor="middle" fill="rgba(232,220,160,0.9)" font-size="11" font-weight="600" onclick="selectZone('amas')" style="cursor:pointer">Lo que</text>
+        <text class="zone-label" x="200" y="91" text-anchor="middle" fill="rgba(232,220,160,0.9)" font-size="13" font-weight="700" onclick="selectZone('amas')" style="cursor:pointer">AMAS</text>
+
+        <!-- Bueno: left -->
+        <text class="zone-label" x="68" y="240" text-anchor="middle" fill="rgba(240,160,120,0.9)" font-size="11" font-weight="600" onclick="selectZone('bueno')" style="cursor:pointer">En lo que</text>
+        <text class="zone-label" x="68" y="255" text-anchor="middle" fill="rgba(240,160,120,0.9)" font-size="11" font-weight="700" onclick="selectZone('bueno')" style="cursor:pointer">eres</text>
+        <text class="zone-label" x="68" y="270" text-anchor="middle" fill="rgba(240,160,120,0.9)" font-size="13" font-weight="700" onclick="selectZone('bueno')" style="cursor:pointer">BUENO</text>
+
+        <!-- Mundo: right -->
+        <text class="zone-label" x="332" y="234" text-anchor="middle" fill="rgba(160,180,240,0.9)" font-size="11" font-weight="600" onclick="selectZone('mundo')" style="cursor:pointer">Lo que</text>
+        <text class="zone-label" x="332" y="249" text-anchor="middle" fill="rgba(160,180,240,0.9)" font-size="11" font-weight="600" onclick="selectZone('mundo')" style="cursor:pointer">NECESITA</text>
+        <text class="zone-label" x="332" y="264" text-anchor="middle" fill="rgba(160,180,240,0.9)" font-size="11" font-weight="600" onclick="selectZone('mundo')" style="cursor:pointer">el mundo</text>
+
+        <!-- Pagan: bottom -->
+        <text class="zone-label" x="200" y="353" text-anchor="middle" fill="rgba(140,210,140,0.9)" font-size="11" font-weight="600" onclick="selectZone('pagan')" style="cursor:pointer">Por lo que te</text>
+        <text class="zone-label" x="200" y="368" text-anchor="middle" fill="rgba(140,210,140,0.9)" font-size="13" font-weight="700" onclick="selectZone('pagan')" style="cursor:pointer">PUEDEN PAGAR</text>
+
+        <!-- INTERSECTION LABELS -->
+        <text class="zone-label" x="158" y="185" text-anchor="middle" fill="rgba(245,240,232,0.5)" font-size="9.5" onclick="selectZone('pasion')" style="cursor:pointer">Pasión</text>
+        <text class="zone-label" x="242" y="185" text-anchor="middle" fill="rgba(245,240,232,0.5)" font-size="9.5" onclick="selectZone('mision')" style="cursor:pointer">Misión</text>
+        <text class="zone-label" x="158" y="258" text-anchor="middle" fill="rgba(245,240,232,0.5)" font-size="9.5" onclick="selectZone('profesion')" style="cursor:pointer">Profesión</text>
+        <text class="zone-label" x="242" y="258" text-anchor="middle" fill="rgba(245,240,232,0.5)" font-size="9.5" onclick="selectZone('vocacion')" style="cursor:pointer">Vocación</text>
+
+        <!-- CENTER LABEL -->
+        <text class="zone-label" x="200" y="210" text-anchor="middle" fill="rgba(201,168,76,0.95)" font-size="11" font-weight="700" font-style="italic" onclick="selectZone('ikigai')" style="cursor:pointer">IKIGAI</text>
+        <text class="zone-label" x="200" y="225" text-anchor="middle" fill="rgba(201,168,76,0.6)" font-size="8.5" onclick="selectZone('ikigai')" style="cursor:pointer">生き甲斐</text>
+      </svg>
+    </div>
+
+    <!-- RIGHT PANEL -->
+    <div class="explorer-right">
+      <div class="side-card sc-indigo" onclick="selectZone('mundo')" id="card-mundo">
+        <div class="sc-eyebrow" style="color:var(--indigo)">Círculo 3</div>
+        <div class="sc-title">Lo que el Mundo <strong>Necesita</strong></div>
+        <div class="sc-desc">Problemas reales, causas sociales, necesidades de tu comunidad y del mercado.</div>
+      </div>
+      <div class="side-card sc-green" onclick="selectZone('pagan')" id="card-pagan">
+        <div class="sc-eyebrow" style="color:#78C878">Círculo 4</div>
+        <div class="sc-title">Por lo que te pueden <strong>Pagar</strong></div>
+        <div class="sc-desc">Actividades con valor económico real: tu trabajo actual, servicios o negocios posibles.</div>
+      </div>
+      <div class="side-card sc-coral" onclick="selectZone('mision')" id="card-mision">
+        <div class="sc-eyebrow" style="color:var(--coral)">Intersección</div>
+        <div class="sc-title">🌍 Misión</div>
+        <div class="sc-desc">Amas + Necesita el Mundo. Significativo pero puede no darte sustento económico.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BOTTOM INFO PANEL (changes on click) -->
+  <div class="info-panel" id="info-panel">
+    <div class="info-panel-inner" id="info-panel-inner">
+      <div class="panel-emoji" id="panel-emoji">👆</div>
+      <div>
+        <div class="panel-tag" id="panel-tag" style="color:var(--gold)">Explora el diagrama</div>
+        <div class="panel-title" id="panel-title">Toca cualquier área para entender qué significa</div>
+        <div class="panel-desc" id="panel-desc">
+          Cada círculo representa una dimensión de tu vida. Cuando se superponen, crean zonas de significado: Pasión, Misión, Vocación y Profesión. El centro — donde los <strong style="color:var(--white)">cuatro se unen</strong> — es tu <em style="color:var(--gold)">Ikigai</em>.
+        </div>
+        <div class="panel-consequence" id="panel-consequence">
+          <span>⟶</span> Empieza a explorar para desbloquear el cuestionario
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CTA -->
+  <div class="intro-cta" id="intro-cta-area">
+    <div class="explored-count" id="explored-count" style="display:none">
+      ✦ <span id="explored-num">0</span> de 9 zonas exploradas
+    </div>
+    <button class="btn-primary" id="btn-start-quiz" onclick="goToScreen('screen-step1')">
+      Comenzar mi cuestionario →
+    </button>
+    <p>Tomará unos 5–8 minutos · Tu propósito te espera</p>
+  </div>
+
 </div>
+
+<script>
+// ============================================================
+// IKIGAI EXPLORER — Zone data & interaction
+// ============================================================
+const ZONE_DATA = {
+  amas: {
+    emoji: '💛',
+    tag: 'Círculo 1 · Lo que Amas',
+    tagColor: 'var(--gold)',
+    title: 'Lo que Amas',
+    desc: 'Son las actividades que te hacen perder la noción del tiempo. Las que harías gratis. Incluye hobbies, intereses profundos y cualquier cosa que te genere entusiasmo genuino y energía interior. <strong style="color:var(--white)">Sin este círculo, la vida se siente vacía de significado.</strong>',
+    consequence: 'Si lo ignoras → Satisfacción superficial, pero sensación de vacío interior',
+    conseqColor: 'var(--coral)',
+    circIds: ['circ-amas'],
+    cardId: 'card-amas'
+  },
+  bueno: {
+    emoji: '🔴',
+    tag: 'Círculo 2 · En lo que eres Bueno',
+    tagColor: 'var(--coral)',
+    title: 'En lo que eres Bueno',
+    desc: 'Tus talentos naturales y habilidades desarrolladas. Incluye lo que haces sin esfuerzo aparente, los elogios que recibes con frecuencia y las fortalezas que otros reconocen en ti incluso antes de que tú lo notes. <strong style="color:var(--white)">Este círculo es tu ventaja competitiva única.</strong>',
+    consequence: 'Si lo ignoras → Frustración por no usar tu potencial al máximo',
+    conseqColor: 'var(--coral)',
+    circIds: ['circ-bueno'],
+    cardId: 'card-bueno'
+  },
+  mundo: {
+    emoji: '🌍',
+    tag: 'Círculo 3 · Lo que Necesita el Mundo',
+    tagColor: 'var(--indigo)',
+    title: 'Lo que Necesita el Mundo',
+    desc: 'Los problemas reales de tu comunidad, mercado o sociedad que esperan ser resueltos. Puede ser algo tan amplio como el cambio climático o tan concreto como la necesidad de coaching en tu ciudad. <strong style="color:var(--white)">Este círculo conecta tu propósito con algo más grande que tú.</strong>',
+    consequence: 'Si lo ignoras → Éxito personal pero sensación de inutilidad o falta de impacto',
+    conseqColor: '#9AA8E8',
+    circIds: ['circ-mundo'],
+    cardId: 'card-mundo'
+  },
+  pagan: {
+    emoji: '💚',
+    tag: 'Círculo 4 · Por lo que te Pueden Pagar',
+    tagColor: '#78C878',
+    title: 'Por lo que te Pueden Pagar',
+    desc: 'Actividades que tienen valor económico real en el mercado. Puede ser tu trabajo actual, servicios profesionales, un negocio o cualquier habilidad por la que alguien pagaría. <strong style="color:var(--white)">Sin este círculo, tu propósito no es sostenible en el tiempo.</strong>',
+    consequence: 'Si lo ignoras → Insatisfacción económica que termina bloqueando tu propósito',
+    conseqColor: '#90D890',
+    circIds: ['circ-pagan'],
+    cardId: 'card-pagan'
+  },
+  pasion: {
+    emoji: '🔥',
+    tag: 'Intersección · Pasión',
+    tagColor: 'var(--gold-light)',
+    title: 'Pasión = Amas + Eres Bueno',
+    desc: 'La Pasión nace cuando lo que amas coincide con aquello en lo que eres talentoso. Es energizante y absorbente. <strong style="color:var(--white)">El riesgo es que puedes vivir en la pasión sin conectarla con el mundo ni con los ingresos</strong>, lo que genera entusiasmo pero inestabilidad.',
+    consequence: 'Sin Misión ni Profesión → Goce y realización, pero sin riqueza ni impacto real',
+    conseqColor: 'var(--gold)',
+    circIds: ['circ-amas','circ-bueno'],
+    cardId: 'card-pasion'
+  },
+  mision: {
+    emoji: '🌟',
+    tag: 'Intersección · Misión',
+    tagColor: '#9AA8E8',
+    title: 'Misión = Amas + El Mundo lo Necesita',
+    desc: 'La Misión es el punto donde tu amor por algo coincide con una necesidad real del mundo. Te da un sentido de contribución profundo y conexión con otros. <strong style="color:var(--white)">El riesgo es hacer algo significativo pero sin suficiente sustento económico.</strong>',
+    consequence: 'Sin Profesión ni Vocación → Entusiasmo y complacencia, pero sensación de incertidumbre',
+    conseqColor: '#9AA8E8',
+    circIds: ['circ-amas','circ-mundo'],
+    cardId: 'card-mision'
+  },
+  vocacion: {
+    emoji: '🛠️',
+    tag: 'Intersección · Vocación',
+    tagColor: 'var(--coral)',
+    title: 'Vocación = Eres Bueno + El Mundo lo Necesita',
+    desc: 'La Vocación surge cuando tus habilidades sirven a una necesidad concreta del mundo. Puedes sentirte útil y necesario. <strong style="color:var(--white)">El riesgo es que sin amor por lo que haces, se convierte en una trampa de obligación sin plenitud.</strong>',
+    consequence: 'Sin Pasión ni Misión → Satisfacción por ser útil, pero sentimiento de inutilidad interior',
+    conseqColor: 'var(--coral)',
+    circIds: ['circ-bueno','circ-mundo'],
+    cardId: null
+  },
+  profesion: {
+    emoji: '💎',
+    tag: 'Intersección · Profesión',
+    tagColor: '#90D890',
+    title: 'Profesión = Eres Bueno + Te Pueden Pagar',
+    desc: 'La Profesión ocurre cuando tus talentos son reconocidos y remunerados por el mercado. Da estabilidad económica y seguridad. <strong style="color:var(--white)">El riesgo es quedarte atrapado en algo que pagas bien pero que no amás ni conecta con el mundo.</strong>',
+    consequence: 'Sin Pasión ni Misión → Confortable económicamente, pero sensación profunda de vacío',
+    conseqColor: '#90D890',
+    circIds: ['circ-bueno','circ-pagan'],
+    cardId: null
+  },
+  ikigai: {
+    emoji: '⭐',
+    tag: 'El Centro · Tu Ikigai',
+    tagColor: 'var(--gold)',
+    title: 'Ikigai · Tu Razón de Ser',
+    desc: 'El <em style="color:var(--gold)">Ikigai</em> (生き甲斐) es la zona donde los cuatro círculos se superponen perfectamente. Es la intersección entre lo que amas, en lo que eres bueno, lo que el mundo necesita y por lo que te pueden pagar. <strong style="color:var(--white)">Quien encuentra su Ikigai experimenta plenitud, propósito y sustentabilidad al mismo tiempo.</strong>',
+    consequence: 'Cuando lo encuentras → Satisfacción profunda, impacto real y vida sustentable',
+    conseqColor: 'var(--gold)',
+    circIds: ['circ-amas','circ-bueno','circ-mundo','circ-pagan'],
+    cardId: null
+  }
+};
+
+const exploredZones = new Set();
+
+function selectZone(zoneId) {
+  const data = ZONE_DATA[zoneId];
+  if (!data) return;
+
+  exploredZones.add(zoneId);
+
+  // Update panel
+  document.getElementById('panel-emoji').textContent = data.emoji;
+  document.getElementById('panel-tag').textContent = data.tag;
+  document.getElementById('panel-tag').style.color = data.tagColor;
+  document.getElementById('panel-title').innerHTML = data.title;
+  document.getElementById('panel-desc').innerHTML = data.desc;
+  document.getElementById('panel-consequence').innerHTML =
+    `<span style="color:${data.conseqColor}">⚠</span> ${data.consequence}`;
+  document.getElementById('panel-consequence').style.borderColor = data.tagColor + '33';
+
+  // Re-animate panel
+  const inner = document.getElementById('info-panel-inner');
+  inner.style.animation = 'none';
+  void inner.offsetWidth;
+  inner.style.animation = '';
+
+  // Dim/highlight circles
+  const allCircs = ['circ-amas','circ-bueno','circ-mundo','circ-pagan','circ-ikigai'];
+  allCircs.forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    if (data.circIds.includes(id) || id === 'circ-ikigai' && zoneId === 'ikigai') {
+      el.classList.remove('dimmed');
+      el.classList.add('active');
+    } else if (zoneId === 'ikigai') {
+      el.classList.remove('dimmed');
+      el.classList.add('active');
+    } else {
+      el.classList.remove('active');
+      el.classList.add('dimmed');
+    }
+  });
+
+  // Remove dimmed from active circles
+  data.circIds.forEach(id => {
+    const el = document.getElementById(id);
+    if (el) { el.classList.remove('dimmed'); el.classList.add('active'); }
+  });
+
+  // Highlight active zones
+  document.querySelectorAll('.ik-zone').forEach(z => z.classList.remove('zone-active'));
+  const zoneEl = document.getElementById('zone-' + zoneId);
+  if (zoneEl) zoneEl.classList.add('zone-active');
+
+  // Highlight center for ikigai
+  const center = document.getElementById('circ-ikigai');
+  if (zoneId === 'ikigai' && center) {
+    center.setAttribute('stroke','rgba(201,168,76,1)');
+    center.setAttribute('stroke-width','3');
+  } else if (center) {
+    center.setAttribute('stroke','rgba(201,168,76,0.8)');
+    center.setAttribute('stroke-width','2');
+  }
+
+  // Side cards highlight
+  document.querySelectorAll('.side-card').forEach(c => c.classList.remove('sc-active'));
+  if (data.cardId) {
+    const card = document.getElementById(data.cardId);
+    if (card) card.classList.add('sc-active');
+  }
+
+  // Mobile tabs
+  document.querySelectorAll('.mtab').forEach(t => t.classList.remove('mt-active'));
+  const activeTab = document.querySelector(`.mtab[onclick="selectZone('${zoneId}')"]`);
+  if (activeTab) {
+    activeTab.classList.add('mt-active');
+    activeTab.style.background = data.tagColor;
+    activeTab.style.borderColor = data.tagColor;
+    document.querySelectorAll('.mtab:not(.mt-active)').forEach(t => {
+      t.style.background = '';
+      t.style.borderColor = '';
+    });
+  }
+
+  // Progress dots
+  const dots = document.querySelectorAll('.ip-item');
+  let count = 0;
+  dots.forEach(d => {
+    if (exploredZones.has(d.dataset.zone)) {
+      d.classList.add('ip-done');
+      count++;
+    }
+  });
+
+  // Explored counter
+  const ec = document.getElementById('explored-count');
+  const en = document.getElementById('explored-num');
+  ec.style.display = 'inline-flex';
+  en.textContent = exploredZones.size;
+
+  // Scroll panel into view on mobile
+  if (window.innerWidth < 900) {
+    document.getElementById('info-panel').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+}
+
+// Reset circles when clicking elsewhere
+document.getElementById('ikigai-svg')?.addEventListener('click', function(e) {
+  if (e.target === this) {
+    document.querySelectorAll('.ik-circle').forEach(c => {
+      c.classList.remove('dimmed','active');
+    });
+  }
+});
+</script>
 
 <!-- ============================================================
      SCREEN: PASO 1 — Lo que Amas
@@ -1545,14 +2283,76 @@
       <p class="result-subtitle" id="result-subtitle">La intersección única entre lo que amas, lo que haces bien, lo que el mundo necesita y lo que puede sustentarte.</p>
     </div>
 
-    <!-- Diagrama resultado con datos reales -->
+    <!-- Diagrama resultado: SVG limpio + tarjetas externas -->
     <div class="result-diagram-wrap">
-      <div class="result-ikigai" id="result-diagram">
-        <div class="r-circle r-c-top" id="r-amas-circle">Lo que<br>Amas</div>
-        <div class="r-circle r-c-left" id="r-bueno-circle">En lo que eres<br>Bueno</div>
-        <div class="r-circle r-c-bottom" id="r-mundo-circle">Lo que el Mundo<br>Necesita</div>
-        <div class="r-circle r-c-right" id="r-pagan-circle">Por lo que te<br>Pagan</div>
-        <div class="r-center" id="r-center-text">Tu<br>Ikigai</div>
+      <div class="result-map">
+
+        <!-- TOP: Lo que Amas -->
+        <div class="rmap-top">
+          <div class="rdata-card" style="border-color:rgba(201,168,76,0.2);text-align:center">
+            <div class="rdata-eyebrow" style="color:var(--gold);justify-content:center">
+              <div class="rdata-dot" style="background:var(--gold)"></div>Lo que Amas
+            </div>
+            <div class="rdata-tags" id="r-tags-amas" style="justify-content:center"></div>
+          </div>
+        </div>
+
+        <!-- LEFT: En lo que eres Bueno -->
+        <div class="rmap-left">
+          <div class="rdata-card" style="border-color:rgba(232,100,74,0.2);text-align:right">
+            <div class="rdata-eyebrow" style="color:var(--coral);justify-content:flex-end">
+              En lo que eres Bueno<div class="rdata-dot" style="background:var(--coral)"></div>
+            </div>
+            <div class="rdata-tags" id="r-tags-bueno" style="justify-content:flex-end"></div>
+          </div>
+        </div>
+
+        <!-- CENTER: SVG diagram -->
+        <div class="rmap-center">
+          <div class="result-svg-wrap">
+            <svg viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg" id="result-svg">
+              <!-- Amas: top gold -->
+              <circle cx="150" cy="118" r="90" fill="rgba(201,168,76,0.14)" stroke="rgba(201,168,76,0.6)" stroke-width="1.5"/>
+              <!-- Bueno: left coral -->
+              <circle cx="111" cy="188" r="90" fill="rgba(232,100,74,0.12)" stroke="rgba(232,100,74,0.55)" stroke-width="1.5"/>
+              <!-- Pagan: bottom green -->
+              <circle cx="150" cy="204" r="90" fill="rgba(120,200,120,0.11)" stroke="rgba(120,200,120,0.5)" stroke-width="1.5"/>
+              <!-- Mundo: right indigo -->
+              <circle cx="189" cy="188" r="90" fill="rgba(107,127,212,0.12)" stroke="rgba(107,127,212,0.55)" stroke-width="1.5"/>
+              <!-- Center glow -->
+              <circle cx="150" cy="161" r="28" fill="rgba(201,168,76,0.2)" stroke="rgba(201,168,76,0.9)" stroke-width="2"/>
+              <!-- Intersection labels -->
+              <text x="122" y="148" text-anchor="middle" fill="rgba(245,240,232,0.45)" font-size="7.5" font-family="-apple-system,sans-serif">Pasión</text>
+              <text x="178" y="148" text-anchor="middle" fill="rgba(245,240,232,0.45)" font-size="7.5" font-family="-apple-system,sans-serif">Misión</text>
+              <text x="122" y="192" text-anchor="middle" fill="rgba(245,240,232,0.45)" font-size="7.5" font-family="-apple-system,sans-serif">Profesión</text>
+              <text x="178" y="192" text-anchor="middle" fill="rgba(245,240,232,0.45)" font-size="7.5" font-family="-apple-system,sans-serif">Vocación</text>
+              <!-- Center IKIGAI text -->
+              <text x="150" y="157" text-anchor="middle" fill="rgba(201,168,76,0.95)" font-size="8.5" font-weight="700" font-family="Georgia,serif" font-style="italic">IKIGAI</text>
+              <text x="150" y="169" text-anchor="middle" fill="rgba(201,168,76,0.55)" font-size="6.5" font-family="-apple-system,sans-serif">生き甲斐</text>
+            </svg>
+          </div>
+        </div>
+
+        <!-- RIGHT: Lo que Necesita el Mundo -->
+        <div class="rmap-right">
+          <div class="rdata-card" style="border-color:rgba(107,127,212,0.2)">
+            <div class="rdata-eyebrow" style="color:#9AA8E8">
+              <div class="rdata-dot" style="background:#9AA8E8"></div>El Mundo Necesita
+            </div>
+            <div class="rdata-tags" id="r-tags-mundo"></div>
+          </div>
+        </div>
+
+        <!-- BOTTOM: Por lo que te Pueden Pagar -->
+        <div class="rmap-bottom">
+          <div class="rdata-card" style="border-color:rgba(120,200,120,0.2);text-align:center">
+            <div class="rdata-eyebrow" style="color:#90D890;justify-content:center">
+              <div class="rdata-dot" style="background:#90D890"></div>Por lo que te Pagan
+            </div>
+            <div class="rdata-tags" id="r-tags-pagan" style="justify-content:center"></div>
+          </div>
+        </div>
+
       </div>
     </div>
 
@@ -1844,78 +2644,58 @@ function buildFallbackResult() {
 }
 
 function renderResult(r) {
-  // Title
+  // ---- Title & subtitle ----
   document.getElementById('result-title').textContent = r.titulo || 'Tu Ikigai Revelado';
 
-  // Statement
+  // ---- Propósito statement ----
   document.getElementById('ikigai-statement-text').innerHTML =
-    (r.declaracion || '').replace(/(amas|talentos|mundo|propósito|ikigai)/gi, w => `<em>${w}</em>`);
+    (r.declaracion || '').replace(/(amas|talentos|mundo|propósito|ikigai)/gi,
+      w => `<em style="color:var(--gold-light);font-style:normal">${w}</em>`);
 
-  // Update diagram circles with user data
-  const top3 = (arr) => arr.slice(0,3).join(' · ');
-  document.getElementById('r-amas-circle').innerHTML = `<div style="font-size:0.6rem;opacity:0.6;margin-bottom:4px">Amas</div><div>${top3(state.tags.amas)}</div>`;
-  document.getElementById('r-bueno-circle').innerHTML = `<div style="font-size:0.6rem;opacity:0.6;margin-bottom:4px">Talento</div><div>${top3(state.tags.bueno)}</div>`;
-  document.getElementById('r-mundo-circle').innerHTML = `<div style="font-size:0.6rem;opacity:0.6;margin-bottom:4px">Mundo</div><div>${top3(state.tags.mundo)}</div>`;
-  document.getElementById('r-pagan-circle').innerHTML = `<div style="font-size:0.6rem;opacity:0.6;margin-bottom:4px">Valor</div><div>${top3(state.tags.pagan)}</div>`;
+  // ---- Populate SVG diagram data cards (outside circles) ----
+  function makeTags(arr, cls) {
+    return arr.map(t => `<span class="rdata-tag ${cls}">${t}</span>`).join('');
+  }
+  document.getElementById('r-tags-amas').innerHTML   = makeTags(state.tags.amas,   'tag-gold');
+  document.getElementById('r-tags-bueno').innerHTML  = makeTags(state.tags.bueno,  'tag-coral');
+  document.getElementById('r-tags-mundo').innerHTML  = makeTags(state.tags.mundo,  'tag-indigo');
+  document.getElementById('r-tags-pagan').innerHTML  = makeTags(state.tags.pagan,  'tag-green');
 
-  // Pillars
+  // ---- 4 Pillars: accordion-style on mobile, grid on desktop ----
   const pillars = document.getElementById('result-pillars');
-  pillars.innerHTML = `
+  const pData = [
+    { label:'Lo que Amas',             tags: state.tags.amas,   cls:'tag-gold',   dot:'var(--gold)',   icon:'💛' },
+    { label:'En lo que eres Bueno',    tags: state.tags.bueno,  cls:'tag-coral',  dot:'var(--coral)',  icon:'🔴' },
+    { label:'Lo que el Mundo Necesita',tags: state.tags.mundo,  cls:'tag-indigo', dot:'var(--indigo)', icon:'🌍' },
+    { label:'Por lo que te Pueden Pagar',tags:state.tags.pagan, cls:'tag-green',  dot:'#78C878',       icon:'💚' }
+  ];
+  pillars.innerHTML = pData.map(p => `
     <div class="pillar-card">
       <div class="pillar-header">
-        <div class="pillar-dot" style="background:var(--gold)"></div>
-        <div class="pillar-label">Lo que Amas</div>
+        <div class="pillar-dot" style="background:${p.dot}"></div>
+        <div class="pillar-label">${p.icon} ${p.label}</div>
       </div>
-      <div class="pillar-items">${state.tags.amas.map(t => `<div class="pillar-tag tag-gold">${t}</div>`).join('')}</div>
-    </div>
-    <div class="pillar-card">
-      <div class="pillar-header">
-        <div class="pillar-dot" style="background:var(--coral)"></div>
-        <div class="pillar-label">En lo que eres Bueno</div>
+      <div class="pillar-items">
+        ${p.tags.map(t => `<div class="pillar-tag ${p.cls}">${t}</div>`).join('')}
       </div>
-      <div class="pillar-items">${state.tags.bueno.map(t => `<div class="pillar-tag tag-coral">${t}</div>`).join('')}</div>
-    </div>
-    <div class="pillar-card">
-      <div class="pillar-header">
-        <div class="pillar-dot" style="background:var(--indigo)"></div>
-        <div class="pillar-label">Lo que el Mundo Necesita</div>
-      </div>
-      <div class="pillar-items">${state.tags.mundo.map(t => `<div class="pillar-tag tag-indigo">${t}</div>`).join('')}</div>
-    </div>
-    <div class="pillar-card">
-      <div class="pillar-header">
-        <div class="pillar-dot" style="background:#78C878"></div>
-        <div class="pillar-label">Por lo que te Pueden Pagar</div>
-      </div>
-      <div class="pillar-items">${state.tags.pagan.map(t => `<div class="pillar-tag tag-green">${t}</div>`).join('')}</div>
-    </div>
-  `;
+    </div>`).join('');
 
-  // Intersections
+  // ---- 4 Intersections grid ----
   const igrid = document.getElementById('intersections-grid');
-  igrid.innerHTML = `
-    <div class="pillar-card" style="grid-column:span 1">
-      <div style="font-size:0.65rem;letter-spacing:0.2em;text-transform:uppercase;color:var(--gold);margin-bottom:8px;opacity:0.7">🔥 Tu Pasión</div>
-      <div style="font-size:0.85rem;line-height:1.5;color:rgba(245,240,232,0.8)">${r.pasion || ''}</div>
-    </div>
+  igrid.innerHTML = [
+    { icon:'🔥', label:'Tu Pasión',    color:'var(--gold)',   text: r.pasion   || '' },
+    { icon:'🌍', label:'Tu Misión',    color:'#9AA8E8',       text: r.mision   || '' },
+    { icon:'🛠️', label:'Tu Vocación',  color:'var(--coral)',  text: r.vocacion || '' },
+    { icon:'💎', label:'Tu Profesión', color:'#90D890',       text: r.profesion|| '' }
+  ].map(x => `
     <div class="pillar-card">
-      <div style="font-size:0.65rem;letter-spacing:0.2em;text-transform:uppercase;color:#9AA8E8;margin-bottom:8px;opacity:0.7">🌍 Tu Misión</div>
-      <div style="font-size:0.85rem;line-height:1.5;color:rgba(245,240,232,0.8)">${r.mision || ''}</div>
-    </div>
-    <div class="pillar-card">
-      <div style="font-size:0.65rem;letter-spacing:0.2em;text-transform:uppercase;color:#F08060;margin-bottom:8px;opacity:0.7">🛠️ Tu Vocación</div>
-      <div style="font-size:0.85rem;line-height:1.5;color:rgba(245,240,232,0.8)">${r.vocacion || ''}</div>
-    </div>
-    <div class="pillar-card">
-      <div style="font-size:0.65rem;letter-spacing:0.2em;text-transform:uppercase;color:#90D890;margin-bottom:8px;opacity:0.7">💎 Tu Profesión</div>
-      <div style="font-size:0.85rem;line-height:1.5;color:rgba(245,240,232,0.8)">${r.profesion || ''}</div>
-    </div>
-  `;
+      <div style="font-size:0.62rem;letter-spacing:0.2em;text-transform:uppercase;color:${x.color};margin-bottom:10px;opacity:0.85;font-weight:700">${x.icon} ${x.label}</div>
+      <div style="font-size:0.88rem;line-height:1.6;color:rgba(245,240,232,0.82)">${x.text}</div>
+    </div>`).join('');
 
-  // Insights
-  const icons = ['🌟', '🧭', '🚀'];
-  const ins = document.getElementById('insights-grid');
-  ins.innerHTML = [
+  // ---- Insights ----
+  const icons = ['🌟','🧭','🚀'];
+  document.getElementById('insights-grid').innerHTML = [
     { ...r.insight1, icon: icons[0] },
     { ...r.insight2, icon: icons[1] },
     { ...r.insight3, icon: icons[2] }
@@ -1926,31 +2706,28 @@ function renderResult(r) {
         <div class="insight-title">${i.titulo || ''}</div>
         <div class="insight-text">${i.texto || ''}</div>
       </div>
-    </div>
-  `).join('');
+    </div>`).join('');
 
-  // Next step
+  // ---- Próximo paso ----
+  document.querySelectorAll('#insights-grid + .ikigai-statement').forEach(e => e.remove());
   if (r.proximoPaso) {
     const ns = document.createElement('div');
     ns.className = 'ikigai-statement';
     ns.style.marginBottom = '32px';
     ns.innerHTML = `
-      <div class="statement-label">✦ Tu próximo paso concreto</div>
-      <div class="statement-text" style="font-size:1.1rem">${r.proximoPaso}</div>
-    `;
+      <div class="statement-label">✦ Tu próximo paso concreto esta semana</div>
+      <div class="statement-text" style="font-size:1.05rem;font-style:normal">${r.proximoPaso}</div>`;
     document.getElementById('insights-grid').after(ns);
   }
 
-  // Reflections
-  const hasReflections = state.reflections.q1 || state.reflections.q2 || state.reflections.q3;
-  if (hasReflections) {
-    const reflSec = document.getElementById('reflections-section');
-    reflSec.style.display = 'block';
-    const rd = document.getElementById('reflection-display');
-    rd.innerHTML = [
-      state.reflections.q1 ? `<div style="margin-bottom:20px"><div class="q-label">Si el dinero no fuera problema</div><p style="font-size:0.9rem;color:rgba(245,240,232,0.7);line-height:1.7">${state.reflections.q1}</p></div>` : '',
-      state.reflections.q2 ? `<div style="margin-bottom:20px"><div class="q-label">Tu legado</div><p style="font-size:0.9rem;color:rgba(245,240,232,0.7);line-height:1.7">${state.reflections.q2}</p></div>` : '',
-      state.reflections.q3 ? `<div><div class="q-label">Tu momento de propósito</div><p style="font-size:0.9rem;color:rgba(245,240,232,0.7);line-height:1.7">${state.reflections.q3}</p></div>` : ''
+  // ---- Reflexiones personales ----
+  const hasRef = state.reflections.q1 || state.reflections.q2 || state.reflections.q3;
+  if (hasRef) {
+    document.getElementById('reflections-section').style.display = 'block';
+    document.getElementById('reflection-display').innerHTML = [
+      state.reflections.q1 ? `<div style="margin-bottom:20px"><div class="q-label">💭 Si el dinero no fuera problema</div><p style="font-size:0.88rem;color:rgba(245,240,232,0.72);line-height:1.75">${state.reflections.q1}</p></div>` : '',
+      state.reflections.q2 ? `<div style="margin-bottom:20px"><div class="q-label">🌿 Tu legado</div><p style="font-size:0.88rem;color:rgba(245,240,232,0.72);line-height:1.75">${state.reflections.q2}</p></div>` : '',
+      state.reflections.q3 ? `<div><div class="q-label">⚡ Tu momento de propósito</div><p style="font-size:0.88rem;color:rgba(245,240,232,0.72);line-height:1.75">${state.reflections.q3}</p></div>` : ''
     ].join('');
   }
 }
